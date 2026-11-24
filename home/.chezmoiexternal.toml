@@ -25,16 +25,6 @@
     url = "https://github.com/zsh-users/zsh-completions.git"
     refreshPeriod = "168h"
 
-[".oh-my-zsh/custom/plugins/zsh-vi-mode"]
-    type = "git-repo"
-    url = "https://github.com/jeffreytse/zsh-vi-mode.git"
-    refreshPeriod = "168h"
-
-[".oh-my-zsh/custom/plugins/zsh-git-fzf"]
-    type = "git-repo"
-    url = "https://github.com/alexiszamanidis/zsh-git-fzf.git"
-    refreshPeriod = "168h"
-
 [".oh-my-zsh/custom/plugins/alias-tips"]
     type = "git-repo"
     url = "https://github.com/djui/alias-tips.git"

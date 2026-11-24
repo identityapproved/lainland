@@ -11,10 +11,11 @@ HIST_STAMPS="dd.mm.yyyy"
 # not clash with 10-completion.zsh, which runs after.
 #
 # Deliberately NOT here: the `fzf` plugin. It sources
-# /usr/share/fzf/key-bindings.zsh at plugin-load time, while 40-keybindings.zsh
-# defers that same source into zvm_after_init_commands -- because zsh-vi-mode
-# rebuilds the viins keymap on the first prompt and would clobber fzf's CTRL-R.
-# Loading both double-binds and reintroduces exactly that bug.
+# /usr/share/fzf/key-bindings.zsh at plugin-load time, and 40-keybindings.zsh
+# already sources it after switching to vi mode; loading both double-binds.
+#
+# Also dropped: zsh-vi-mode (40-keybindings.zsh uses zsh's built-in vi mode)
+# and zsh-git-fzf; together ~270 ms of every shell's startup.
 plugins=(
   git
   gitignore
@@ -26,18 +27,8 @@ plugins=(
   zsh-completions
   zsh-syntax-highlighting
   zsh-autosuggestions
-  zsh-vi-mode
-  zsh-git-fzf
   alias-tips
 )
-
-# zsh-vi-mode draws its own cursor shapes, which fights the terminfo-based
-# _zsh_vi_cursor in 40-keybindings.zsh -- both would write an escape sequence on
-# every keymap change. Ours wraps the escape in a tmux DCS passthrough, which is
-# what makes the beam/block switch actually reach the terminal from inside a
-# pane, so ours wins and the plugin's is turned off. Must be set before the
-# plugin loads, hence here rather than in 40.
-ZVM_CURSOR_STYLE_ENABLED=false
 
 # History. OMZ's lib/history.zsh runs inside oh-my-zsh.sh below and caps SAVEHIST
 # at 10000 (`[ "$SAVEHIST" -lt 10000 ] && SAVEHIST=10000` -- a floor, not a

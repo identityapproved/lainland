@@ -12,13 +12,10 @@
 if command -v navi >/dev/null 2>&1; then
   export NAVI_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/navi/config.yaml"
 
-  # Deferred through zvm_after_init for the same reason as fzf's CTRL-R in
-  # 40-keybindings.zsh: `navi widget zsh` ends in `bindkey '^g' _navi_widget`,
-  # and zsh-vi-mode rebuilds the viins keymap on the first prompt, silently
-  # dropping bindings made before it runs. A bare eval here produces a widget
-  # that looks installed and never fires.
+  # After 40-keybindings.zsh's `bindkey -v`, so the `bindkey '^g'
+  # _navi_widget` this ends in lands in the vi insert keymap.
   #
   # ^G was zsh's default send-break; CTRL-C covers that, and ^G is navi's
   # upstream binding.
-  zvm_after_init_commands+=('eval "$(navi widget zsh)"')
+  eval "$(navi widget zsh)"
 fi
