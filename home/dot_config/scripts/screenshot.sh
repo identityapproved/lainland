@@ -26,16 +26,15 @@ notify_result() {
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # capture <mode> <grim geometry args...>
-# Routes grim through satty, else swappy, else saves directly.
+# Saves the shot first, so Esc in the editor still leaves the file; the
+# editor then overwrites it in place when edits are saved.
 capture() {
   local mode="$1"; shift
+  grim "$@" "$outfile" || return
   if have satty; then
-    # ppm skips png encoding on the pipe; satty writes the png.
-    grim -t ppm "$@" - | satty -f - --output-filename "$outfile"
+    satty -f "$outfile" --output-filename "$outfile" || true
   elif have swappy; then
-    grim "$@" - | swappy -f - -o "$outfile"
-  else
-    grim "$@" "$outfile"
+    swappy -f "$outfile" -o "$outfile" || true
   fi
 }
 
