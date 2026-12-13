@@ -1,0 +1,9 @@
+{
+  "name": "lain",
+  "base": "dark-ansi",
+  "overrides": {
+    "composerSidebarBackground": "rgb(26,24,20)",
+    "userMessageBackground": "rgb(30,28,24)",
+    "memoryBackgroundColor": "rgb(30,28,24)"
+  }
+}

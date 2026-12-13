@@ -333,6 +333,7 @@ back to 256 colours and the palette collapses.
 | `bat` | Custom `Lain.tmTheme` |
 | `yazi` | File manager, `flavors/lain.yazi` plus plugins |
 | `opencode` | TUI theme, `opencode/themes/lain.json` — see its README |
+| `claude code` | Status line `~/.claude/statusline.sh` and theme `~/.claude/themes/lain.json` — see below |
 | `glow` | Markdown renderer, `glow/themes/lain.json` — see below |
 | `btop` | Resource monitor, `themes/lain.theme` |
 | `htop` | Resource monitor; colors come from the terminal ANSI palette, see below |
@@ -358,6 +359,28 @@ made in the UI lands in this repo through the symlink. The rewrite also strips
 comments, which is why these notes live here and not in `htoprc`. If htop ever
 replaces the link with a real file, `htoprc` becomes live state and leaves
 chezmoi's control.
+
+Claude Code gets two files and no settings: selecting them stays in your own
+`~/.claude/settings.json`, so the rest of `~/.claude` is untouched. Point the
+status line at the script and pick the theme by name:
+
+```json
+"statusLine": { "type": "command", "command": "bash ~/.claude/statusline.sh", "refreshInterval": 5 },
+"theme": "custom:lain"
+```
+
+The status line shows host, cwd, git branch and dirty state, model, output
+style, cost, tokens and context pressure, rose for chrome and ochre for content;
+it needs `jq`. Its git calls run with `GIT_OPTIONAL_LOCKS=0`: a plain
+`git status` takes `.git/index.lock` to write back the refreshed index, and on a
+5-second refresh that collides with your own `git add` and `git commit`
+("index.lock: File exists").
+
+The theme sits on base `dark-ansi`, so the terminal's Lain palette carries most
+of it, and only swaps the `ansi:blackBright` panel backgrounds (side diff pane,
+user messages, memory) for dark warm greys. Override keys must exist in the base
+theme, and their names come from the installed binary rather than public docs,
+so recheck them if an update drops one.
 
 ### Media
 
