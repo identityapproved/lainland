@@ -3,7 +3,7 @@
 # into the pane it was opened from.
 #
 # Usage: tmux-navi PANE_ID
-#   prefix + C-g
+#   prefix + N
 #
 # Runs inside a tmux display-popup started in the pane's directory (the bind
 # passes -d #{pane_current_path} and #{pane_id}). navi prompts for each
