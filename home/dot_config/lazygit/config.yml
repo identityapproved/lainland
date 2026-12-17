@@ -6,6 +6,9 @@ os:
   open: 'tmux new-window -a -c "$PWD" nvim -- {{filename}}'
 
 git:
+  # Background fetch runs ssh on a timer; each one asks KeePassXC to confirm
+  # the agent key and steals focus. Fetch by hand with `f` in files/branches.
+  autoFetch: false
   diffRenderers:
     - colorArg: always
       command: delta --dark --paging=never --config ~/.config/delta/themes.gitconfig --features lain-lazygit-compact
