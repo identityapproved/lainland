@@ -93,12 +93,13 @@ output * scale 1
 ### Input configuration
 #
 # Keyboard
-# us,ua with Scroll Lock cycling them, matching mango/config.conf and
-# hypr/configs/input.conf. sway keeps only the last xkb_options line, so
-# caps:swapescape has to share this one comma-separated value.
+# us,ua cycled by both Shifts together (60% boards have no Scroll Lock key),
+# Scroll Lock kept to match mango/config.conf and hypr/configs/input.conf.
+# sway keeps only the last xkb_options line, so caps:swapescape has to share
+# this one comma-separated value.
 input type:keyboard {
     xkb_layout us,ua
-    xkb_options grp:sclk_toggle,caps:swapescape
+    xkb_options grp:shifts_toggle,grp:sclk_toggle,caps:swapescape
 }
 
 # Cursor shows only while the pointer is in use: hidden after 1s idle and as
