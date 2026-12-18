@@ -2,9 +2,9 @@
 //
 // Three modules have no portable name, so they are switched on .wm:
 //   workspaces  mango: ext/workspaces (mango implements ext-workspace)
-//               hyprland: hyprland/workspaces   sway: sway/workspaces
+//               sway: sway/workspaces
 //   window      mango has no waybar module; scripts/mango-ipc.py feeds
-//               custom/window over mmsg. hyprland/sway have native ones.
+//               custom/window over mmsg. sway has native ones.
 //   language    same story -- custom/language via mango-ipc on mango.
 //
 // Everything else below is compositor-agnostic and shared by every host.
@@ -14,7 +14,7 @@
     "spacing": 6,
 
     "modules-left": [
-        {{ if eq .wm "mango" }}"ext/workspaces"{{ else if eq .wm "hyprland" }}"hyprland/workspaces"{{ else }}"sway/workspaces"{{ end }},
+        {{ if eq .wm "mango" }}"ext/workspaces"{{ else }}"sway/workspaces"{{ end }},
         "custom/tasks",
         "custom/nb"
         // Parked, not deleted: uncomment the name here and the definition
@@ -25,7 +25,7 @@
         //   "custom/cava"     audio visualiser (cava itself stays, rmpc uses it)
     ],
     "modules-center": [
-        {{ if eq .wm "mango" }}"custom/window"{{ else if eq .wm "hyprland" }}"hyprland/window"{{ else }}"sway/window"{{ end }}
+        {{ if eq .wm "mango" }}"custom/window"{{ else }}"sway/window"{{ end }}
     ],
     "modules-right": [
         "custom/weather",
@@ -37,7 +37,7 @@
         "custom/mic",
         "custom/gammastep",
         "tray",
-        {{ if eq .wm "mango" }}"custom/language"{{ else if eq .wm "hyprland" }}"hyprland/language"{{ else }}"sway/language"{{ end }},
+        {{ if eq .wm "mango" }}"custom/language"{{ else }}"sway/language"{{ end }},
         "clock"
         // Parked, not deleted:
         //   "custom/power"   wlogout power button
@@ -47,11 +47,6 @@
         "format": "{name}",
         "on-click": "activate",
         "sort-by-id": true
-    },
-{{ else if eq .wm "hyprland" }}    "hyprland/workspaces": {
-        "format": "{name}",
-        "on-click": "activate",
-        "sort-by-number": true
     },
 {{ else }}    "sway/workspaces": {
         "format": "{name}",
@@ -65,13 +60,6 @@
     "custom/language": {
         "exec": "~/.config/scripts/mango-ipc.py layout",
         "tooltip": false
-    },
-{{ else if eq .wm "hyprland" }}    "hyprland/window": {
-        "max-length": 80,
-        "separate-outputs": true
-    },
-    "hyprland/language": {
-        "format": "{short}"
     },
 {{ else }}    "sway/window": {
         "max-length": 80

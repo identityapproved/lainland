@@ -7,7 +7,8 @@ Lain palette. Configuration is applied by [chezmoi](https://chezmoi.io); the
 only thing that varies per host is which window manager tree gets installed.
 
 Currently: a Gentoo desktop running [mango](https://github.com/DreamMaoMao/mango)
-and a Void laptop running sway. Hyprland is kept as a third supported target.
+and a Void laptop running sway. Hyprland used to be a third target; see
+[Why not Hyprland](#why-not-hyprland).
 
 > [!WARNING]
 > These dotfiles are still in progress. Use at your own risk.
@@ -99,7 +100,7 @@ need no flags. To answer the prompts non-interactively, note that
 
 ```bash
 chezmoi init --source ~/github/lainland \
-  --promptString "Window manager (mango/hyprland/sway)=sway" \
+  --promptString "Window manager (mango/sway)=sway" \
   --promptString "Short host name=$(hostname)"
 ```
 
@@ -108,7 +109,7 @@ chezmoi init --source ~/github/lainland \
 
 | Prompt | Values | Effect |
 |---|---|---|
-| `wm` | `mango`, `hyprland`, `sway` | selects which WM tree is applied |
+| `wm` | `mango`, `sway` | selects which WM tree is applied |
 | `host` | short hostname | reserved for per-host rules |
 | `musicDir` | path, default `~/Music` | mpd `music_directory` and rmpc `lyrics_dir` |
 | `lat` / `lon` | decimal degrees, or empty | gammastep's manual location; empty leaves it to gammastep |
@@ -164,11 +165,11 @@ chezmoi -c ~/.config/chezmoi-private/chezmoi.toml apply
 Three modules have no portable name across compositors, so `waybar` is a
 template:
 
-| Module | mango | hyprland | sway |
-|---|---|---|---|
-| workspaces | `ext/workspaces` | `hyprland/workspaces` | `sway/workspaces` |
-| window title | `custom/window` | `hyprland/window` | `sway/window` |
-| keyboard layout | `custom/language` | `hyprland/language` | `sway/language` |
+| Module | mango | sway |
+|---|---|---|
+| workspaces | `ext/workspaces` | `sway/workspaces` |
+| window title | `custom/window` | `sway/window` |
+| keyboard layout | `custom/language` | `sway/language` |
 
 mango implements `ext-workspace`, so waybar's generic `ext/workspaces` module
 works. It has no window-title or layout module at all, so
@@ -178,10 +179,10 @@ Two other things vary, and each is switched a different way:
 
 | What | How |
 |---|---|
-| the compositor tree | `.chezmoiignore` installs one of `.config/{mango,hypr,sway}` |
+| the compositor tree | `.chezmoiignore` installs one of `.config/{mango,sway}` |
 | the tty1 exec | `dot_zprofile.tmpl` branches on `.wm` |
 
-The notification daemon used to be a third: sway ran `swaync` and the other two
+The notification daemon used to be a third: sway ran `swaync` and mango
 `mako`, and shipping both to one host would have been ambiguous rather than
 merely inert. sway has since moved to `mako` as well, so one daemon now applies
 everywhere and nothing is switched. Contrast the launcher configs
@@ -190,9 +191,9 @@ without their binary.
 
 ### Starting a session
 
-mango and hyprland set their session environment in their own config
-(`env=` lines in `mango/config.conf`, `hypr/configs/envars.conf`), so
-`dot_zprofile` execs them directly under `dbus-run-session`. Sway has no
+mango sets its session environment in its own config (`env=` lines in
+`mango/config.conf`), so `dot_zprofile` execs it directly under
+`dbus-run-session`. Sway has no
 equivalent: its `exec` runs *after* the compositor is already up, which is too
 late for `XDG_CURRENT_DESKTOP` (the portal matches it against `UseIn=` in
 `wlr.portal`) and too late for the Electron/Qt/Firefox Wayland hints. So sway
@@ -206,7 +207,7 @@ exec in `dot_zprofile.tmpl` for the commented line above it, which redirects to
 ### The terminal
 
 The terminal used to be hardcoded seven times over — `kitty` in
-`hypr/configs/defaults.conf`, `mango/config.conf` and `tofi/config`, `foot` in
+the old Hyprland config, `mango/config.conf` and `tofi/config`, `foot` in
 `sway/config` — so a host without that one binary had a rice with no terminal.
 They all now call `~/.config/scripts/term`, a small generated script that
 chezmoi resolves at apply time with `lookPath`, picking the first installed of
@@ -214,16 +215,27 @@ foot, kitty, ghostty, alacritty.
 
 On sway, foot runs as a server: `sway/config` starts `foot --server` and `term`
 opens `footclient` windows against its socket, so fonts and fallback glyphs
-load once per session rather than per window. Without the socket (mango,
-hyprland) `term` runs plain `foot`.
+load once per session rather than per window. Without the socket (mango)
+`term` runs plain `foot`.
 
 It also normalises the float flag, which each terminal spells differently
-(`--app-id`, `--class`) and each compositor matches differently (hypr and mango
+(`--app-id`, `--class`) and each compositor matches differently (mango
 on `title:termfloat`, sway on `app_id="termfloat"`). `term --float` sets *both*
 identities, so one window rule per compositor holds whichever terminal is
 installed. ghostty is the exception: its `--class` must be a GTK application ID,
 which needs a dot, so it gets `lain.termfloat` and sway's rules match the
 suffix.
+
+### Why not Hyprland
+
+Hyprland was the planned next WM for the Gentoo box (its per-app permissions
+looked nice), and got dropped before it was even installed. It wants a lot of
+depth this rice does not need: it left `::gentoo` for a community overlay, and
+pulls a dozen of its own libraries with it (aquamarine, hyprutils, hyprlang,
+hyprgraphics, hyprwire, hyprtoolkit, ...). It threw out wlroots and rebuilt the
+backend and the protocols itself, basically reinventing the wheel that mango and
+sway share. The old configs live on the
+[`archive/hyprland`](../../tree/archive/hyprland) branch.
 
 ---
 
@@ -237,14 +249,13 @@ ramps on black) and its semantic roles rather than picking hexes by eye.
 | Tool | Notes |
 |---|---|
 | `mango` | Border, focus, urgent and window-state colors |
-| `hypr` | Colors, borders, shadows, animations, window rules, scripts |
 | `sway` | Border colors, keybinds kept in step with mango, `start-sway` session launcher |
 | `waybar` | Full bar: workspaces, taskwarrior, nb, weather, storage; pomodoro/media/cava/power parked in the config |
 | `walker` | Launcher; hand-written `themes/lain.{css,toml}` |
 | `mako` | Notification daemon on every host, per-urgency colors |
 | `swayosd` | Volume and brightness OSD (mango, sway); shared `style.css` |
 | `wlogout` | Logout/power menu |
-| `awww` | Wallpaper randomizer over the Lain set (mango, hyprland) |
+| `awww` | Wallpaper randomizer over the Lain set (mango) |
 | `swaybg` | Wallpaper setter on sway, via `sway/scripts/set-wallpaper.sh` |
 | `gtk` / `qt` | Full Lain GTK2/3/4 theme, icon and cursor set, and Qt palette — see below |
 
@@ -278,7 +289,7 @@ Two more details worth knowing. libadwaita ignores `gtk-theme-name` entirely, so
 `~/.config/gtk-4.0/gtk.css` is a one-line `@import` of the theme's own sheet —
 edit the theme, not that file. And Qt reads none of the GTK settings: the
 palette only applies with `QT_QPA_PLATFORMTHEME=qt6ct`, which `mango/config.conf`
-and `hypr/configs/envars.conf` both set.
+sets (sway does not set it yet).
 
 ### Terminal / shell
 

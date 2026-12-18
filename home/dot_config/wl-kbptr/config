@@ -1,5 +1,5 @@
 # wl-kbptr -- Lain. Keyboard pointer for sway ($mod+semicolon).
-# Colors are #RRGGBBAA from the Lain palette (hypr/configs/colors.conf):
+# Colors are #RRGGBBAA from the Lain palette (same values as sway/config client.* colors):
 # back #000000/#1A1A1A, fore #CE7688..#965363, high #C1B48E..#A49978.
 # `wl-kbptr --help-config` lists every key.
 # Labels have no backdrop, so area fills stay dark enough for white pages.

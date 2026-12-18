@@ -15,8 +15,7 @@ set $right l
 # Preferred terminal emulator. Resolved at chezmoi apply time by
 # ~/.config/scripts/term, which picks the first installed of
 # foot/kitty/ghostty/alacritty and normalises the per-emulator flag
-# spelling. Same indirection as hypr/configs/defaults.conf and
-# mango/config.conf.
+# spelling. Same indirection as mango/config.conf.
 set $term ~/.config/scripts/term
 # Application launcher (lain colors)
 # Launcher is tofi; see .config/tofi/config. wmenu was retired with $mod+d.
@@ -94,7 +93,7 @@ output * scale 1
 #
 # Keyboard
 # us,ua cycled by both Shifts together (60% boards have no Scroll Lock key),
-# Scroll Lock kept to match mango/config.conf and hypr/configs/input.conf.
+# Scroll Lock kept to match mango/config.conf.
 # sway keeps only the last xkb_options line, so caps:swapescape has to share
 # this one comma-separated value.
 input type:keyboard {

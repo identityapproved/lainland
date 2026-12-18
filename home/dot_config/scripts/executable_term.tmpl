@@ -8,7 +8,7 @@
 # Resolved on this host: {{ if $term }}{{ $term }}{{ else }}(none installed){{ end }}
 #
 # Why this exists: the terminal used to be hardcoded seven times over -- kitty in
-# hypr/configs/defaults.conf, mango/config.conf and tofi/config, foot in
+# mango/config.conf, tofi/config and the retired Hyprland config, foot in
 # sway/config -- so a host without that one binary had a rice with no terminal.
 # The compositor configs now all call this instead, and chezmoi picks the first
 # installed of foot/kitty/ghostty/alacritty at apply time.
@@ -23,7 +23,7 @@
 # compositor matches its float rule on a different property, because each
 # terminal spells the flag differently:
 #
-#   hypr / mango   windowrule on  title:termfloat     (kitty --title)
+#   mango          windowrule on  title:termfloat     (kitty --title)
 #   sway           for_window on  app_id="termfloat"  (foot --app-id)
 #
 # So both identities are set on every terminal, and one rule per compositor then
@@ -57,7 +57,7 @@ case "$TERM_BIN" in
         # foot spells it --app-id and takes -e without a separator, same as kitty.
         [ -n "$id" ] && set -- --app-id="$id" --title="$id" "$@"
         # sway starts `foot --server`: footclient reuses its loaded fonts and
-        # glyph cache. Without the socket (mango, hypr) plain foot runs.
+        # glyph cache. Without the socket (mango) plain foot runs.
         sock="${XDG_RUNTIME_DIR:-/tmp}/foot-${WAYLAND_DISPLAY:-wayland-0}.sock"
         [ -S "$sock" ] && command -v footclient >/dev/null 2>&1 \
             && exec footclient "$@"

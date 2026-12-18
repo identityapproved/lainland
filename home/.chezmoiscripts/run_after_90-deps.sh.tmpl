@@ -58,7 +58,6 @@ pkg_for() {
         nvim)            echo neovim ;;
         gh)              echo github-cli ;;
         swaymsg|swaynag) echo sway ;;
-        hyprctl)         echo hyprland ;;
         *)               echo "$1" ;;
     esac
 }
@@ -101,11 +100,9 @@ group core     required  git zsh tmux nvim fzf rg fd bat eza zoxide starship
 # on idle now. Put it back here if that block is ever uncommented.
 group wm       required  sway swaymsg swaybg swaynag
 group osd      required  swayosd-server swayosd-client
-{{ else if eq .wm "mango" -}}
+{{ else -}}
 group wm       required  mango mmsg
 group osd      required  swayosd-server swayosd-client
-{{ else -}}
-group wm       required  hyprctl hypridle
 {{ end -}}
 # mako on every host since sway moved off swaync, so this is not wm-conditional.
 group notify   required  mako makoctl

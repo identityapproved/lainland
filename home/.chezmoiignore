@@ -17,16 +17,14 @@
    host now that sway has moved off swaync, so it applies everywhere.
 */ -}}
 {{ if ne .wm "mango"    }}.config/mango{{ end }}
-{{ if ne .wm "hyprland" }}.config/hypr{{ end }}
 {{ if ne .wm "sway"     }}.config/sway{{ end }}
 
 {{/*
    xdg-desktop-portal reads $XDG_CURRENT_DESKTOP-portals.conf, and each
-   compositor sets a different value: mango -> wlroots, hyprland -> Hyprland,
-   sway -> sway. Only the matching one is installed.
+   compositor sets a different value: mango -> wlroots, sway -> sway.
+   Only the matching one is installed.
 */ -}}
 {{ if ne .wm "mango"    }}.config/xdg-desktop-portal/wlroots-portals.conf{{ end }}
-{{ if ne .wm "hyprland" }}.config/xdg-desktop-portal/hyprland-portals.conf{{ end }}
 {{ if ne .wm "sway"     }}.config/xdg-desktop-portal/sway-portals.conf{{ end }}
 
 {{/*
@@ -58,3 +56,9 @@
    config dir, and chezmoi then refuses to relink it without --force.
 */ -}}
 {{ if not (lookPath "qutebrowser") }}.config/qutebrowser{{ end }}
+
+{{/*
+   swappy is the screenshot editor on Void; Gentoo uses satty, which
+   screenshot.sh prefers and which needs no config file.
+*/ -}}
+{{ if not (lookPath "swappy") }}.config/swappy{{ end }}

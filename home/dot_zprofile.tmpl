@@ -30,22 +30,20 @@ ssh-add -l >/dev/null 2>&1
 # the exec is mutually exclusive by definition, so it cannot be a runtime check.
 #
 # sway goes through .config/sway/start-sway rather than `dbus-run-session sway`:
-# mango sets its session env with `env=` lines in mango/config.conf and hyprland
-# in configs/envars.conf, but sway has no equivalent. Its `exec` runs after the
+# mango sets its session env with `env=` lines in mango/config.conf, but sway
+# has no equivalent. Its `exec` runs after the
 # compositor is already up, which is too late for XDG_CURRENT_DESKTOP (the portal
 # matches it against UseIn= in wlr.portal) and too late for the Electron/Qt/
 # Firefox Wayland hints. start-sway is the sway analogue of those env blocks.
 #
 # mango and everything it spawns inherit this tty as stdout/stderr, so their
 # startup noise would land on tty1; it goes to ~/.local/state/mango.log instead
-# (previous session kept as mango.log.old). sway and Hyprland do not log by
-# default: to debug one, swap its exec for the commented line and retry.
+# (previous session kept as mango.log.old). sway does not log by default:
+# to debug it, swap its exec for the commented line and retry.
 if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
 {{- if eq .wm "sway" }}
     # exec "$HOME/.config/sway/start-sway" >>"$HOME/.local/state/sway.log" 2>&1
     exec "$HOME/.config/sway/start-sway"
-{{- else if eq .wm "hyprland" }}
-    exec dbus-run-session Hyprland
 {{- else }}
     _log="$HOME/.local/state/mango.log"
     mkdir -p "${_log%/*}"
