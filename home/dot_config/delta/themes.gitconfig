@@ -1,8 +1,15 @@
 [delta "lain"]
-    syntax-theme = OneHalfDark
+    syntax-theme = Lain
     navigate = true
     line-numbers = true
     side-by-side = true
+
+    # Wrap long lines in full, left-aligned, without marker glyphs.
+    wrap-max-lines = unlimited
+    wrap-right-percent = 0.1
+    wrap-left-symbol = " "
+    wrap-right-symbol = " "
+    wrap-right-prefix-symbol = " "
 
     # Lain palette
     commit-style = "#C1B48E"
@@ -54,3 +61,40 @@
     minus-style = "#A05969"
     minus-emph-style = "bold #CE7688"
     zero-style = "#804654"
+
+# git's own colors, for the output delta passes through untouched
+# (--stat, range-diff, log --oneline, status, branch).
+[color "diff"]
+    meta = "bold #CE7688"
+    frag = "#965363"
+    func = "#C1B48E"
+    commit = "#C1B48E"
+    old = "#A05969"
+    new = "#C1B48E"
+    whitespace = "reverse #930006"
+    oldBold = "bold #CE7688"
+    newBold = "bold #C1B48E"
+    oldDimmed = "#804654"
+    newDimmed = "#7A7158"
+    contextDimmed = "#6A6A6A"
+
+[color "decorate"]
+    HEAD = "bold #FFB1C3"
+    branch = "bold #CE7688"
+    remoteBranch = "#965363"
+    tag = "bold #C1B48E"
+    stash = "#8A8A8A"
+
+[color "status"]
+    header = "#8A8A8A"
+    branch = "bold #C1B48E"
+    localBranch = "#C1B48E"
+    remoteBranch = "#965363"
+    added = "#C1B48E"
+    changed = "#CE7688"
+    untracked = "#8A8A8A"
+    unmerged = "reverse #930006"
+
+[color "branch"]
+    current = "bold #C1B48E"
+    remote = "#965363"
