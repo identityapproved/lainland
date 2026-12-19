@@ -26,28 +26,19 @@ export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-$HOME/.ssh}/ssh-agent.socket"
 ssh-add -l >/dev/null 2>&1
 [ $? -eq 2 ] && rm -f "$SSH_AUTH_SOCK" && ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
 
-# Auto-start the compositor on tty1. The only templated part of this file --
-# the exec is mutually exclusive by definition, so it cannot be a runtime check.
+# Compositor launchers: tty1 starts the host's `wm` by itself (below), any
+# other tty can run `start-sway` or `start-mango` by hand. Session output goes
+# to /dev/null, not the tty, and the launcher returns to this shell on exit.
+# To debug a session, swap /dev/null for ~/.local/state/<wm>.log and retry.
 #
 # sway goes through .config/sway/start-sway rather than `dbus-run-session sway`:
-# mango sets its session env with `env=` lines in mango/config.conf, but sway
-# has no equivalent. Its `exec` runs after the
-# compositor is already up, which is too late for XDG_CURRENT_DESKTOP (the portal
-# matches it against UseIn= in wlr.portal) and too late for the Electron/Qt/
-# Firefox Wayland hints. start-sway is the sway analogue of those env blocks.
-#
-# mango and everything it spawns inherit this tty as stdout/stderr, so their
-# startup noise would land on tty1; it goes to ~/.local/state/mango.log instead
-# (previous session kept as mango.log.old). sway does not log by default:
-# to debug it, swap its exec for the commented line and retry.
+# mango sets its session env with `env=` lines in mango/config.conf, but sway's
+# `exec` runs after the compositor is up, too late for XDG_CURRENT_DESKTOP (the
+# portal matches it against UseIn= in wlr.portal) and the Electron/Qt/Firefox
+# Wayland hints. start-sway is the sway analogue of those env blocks.
+start-sway()  { "$HOME/.config/sway/start-sway" "$@" >/dev/null 2>&1; }
+start-mango() { dbus-run-session mango "$@" >/dev/null 2>&1; }
+
 if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-{{- if eq .wm "sway" }}
-    # exec "$HOME/.config/sway/start-sway" >>"$HOME/.local/state/sway.log" 2>&1
-    exec "$HOME/.config/sway/start-sway"
-{{- else }}
-    _log="$HOME/.local/state/mango.log"
-    mkdir -p "${_log%/*}"
-    [ -f "$_log" ] && mv -f "$_log" "$_log.old"
-    exec dbus-run-session mango >"$_log" 2>&1
-{{- end }}
+  start-{{ .wm }}
 fi

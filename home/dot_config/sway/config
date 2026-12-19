@@ -30,13 +30,14 @@ xwayland enable
 # session env onto the bus first. Unset variables are ignored.
 exec --no-startup-id dbus-update-activation-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_DESKTOP
 
-# No systemd on Void, so nothing socket-activates the audio stack.
-exec --no-startup-id sh -c 'pgrep -x pipewire >/dev/null || pipewire &'
-# mpd backs rmpc; nothing supervises it on Void, so start it here if it is down.
+# No systemd, so nothing socket-activates the audio stack. Gentoo starts the
+# pipewire trio through its launcher; Void's pipewire.conf spawns the rest.
+exec --no-startup-id sh -c 'pgrep -x pipewire >/dev/null && exit; command -v gentoo-pipewire-launcher >/dev/null && exec gentoo-pipewire-launcher; exec pipewire'
+# mpd backs rmpc; nothing supervises it, so start it here if it is down.
 exec --no-startup-id sh -c 'pgrep -x mpd >/dev/null || mpd'
-# mpd speaks no MPRIS on its own; mpDris2 bridges it so the XF86Audio
-# transport keys (which go through playerctl) can drive rmpc.
-exec --no-startup-id sh -c 'pgrep -x mpDris2 >/dev/null || mpDris2 &'
+# mpd speaks no MPRIS on its own; a bridge lets the XF86Audio transport keys
+# (which go through playerctl) drive rmpc: mpDris2 on Void, mpd-mpris on Gentoo.
+exec --no-startup-id sh -c 'pgrep -x mpDris2 >/dev/null || pgrep -x mpd-mpris >/dev/null && exit; command -v mpDris2 >/dev/null && exec mpDris2; sleep 3; exec mpd-mpris -no-instance'
 exec --no-startup-id /usr/libexec/polkit-gnome-authentication-agent-1
 exec --no-startup-id mako
 # On-screen display for volume and brightness, as on mango.
@@ -51,8 +52,9 @@ exec --no-startup-id sh -c 'pgrep -x gammastep >/dev/null || gammastep &'
 # before Mod+Return attaches to one. exit-empty off in tmux/tmux.conf keeps the
 # server up while it has no sessions.
 exec --no-startup-id tmux start-server
-# Warm foot server: scripts/term opens footclient windows against it.
-exec --no-startup-id foot --server
+# Warm foot server: scripts/term opens footclient windows against it. Hosts
+# on kitty (Gentoo) have no foot, and term falls through to kitty.
+exec --no-startup-id sh -c 'command -v foot >/dev/null && exec foot --server'
 
 exec_always --no-startup-id "$HOME/.config/sway/scripts/set-wallpaper.sh"
 

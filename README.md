@@ -6,9 +6,11 @@ One dotfiles repo for every machine, themed on a cohesive Serial Experiments
 Lain palette. Configuration is applied by [chezmoi](https://chezmoi.io); the
 only thing that varies per host is which window manager tree gets installed.
 
-Currently: a Gentoo desktop running [mango](https://github.com/DreamMaoMao/mango)
-and a Void laptop running sway. Hyprland used to be a third target; see
-[Why not Hyprland](#why-not-hyprland).
+Currently: sway on both machines, a Gentoo desktop and a Void laptop. The
+Gentoo box ran [mango](https://github.com/DreamMaoMao/mango) until December
+2026 and moved to sway fully; the mango tree stays as a parked target
+(`wm=mango` still applies it), not in daily use. Hyprland used to be a third
+target; see [Why not Hyprland](#why-not-hyprland).
 
 > [!WARNING]
 > These dotfiles are still in progress. Use at your own risk.
@@ -180,7 +182,7 @@ Two other things vary, and each is switched a different way:
 | What | How |
 |---|---|
 | the compositor tree | `.chezmoiignore` installs one of `.config/{mango,sway}` |
-| the tty1 exec | `dot_zprofile.tmpl` branches on `.wm` |
+| the tty1 autostart | `dot_zprofile.tmpl` runs `start-<wm>` |
 
 The notification daemon used to be a third: sway ran `swaync` and mango
 `mako`, and shipping both to one host would have been ambiguous rather than
@@ -191,18 +193,22 @@ without their binary.
 
 ### Starting a session
 
+`dot_zprofile` defines two launchers for a tty login, `start-sway` and
+`start-mango`. Session output goes to `/dev/null` rather than the tty, and the
+launcher drops back to the shell when the compositor exits. To debug a session
+that will not start, swap `/dev/null` in `dot_zprofile.tmpl` for
+`~/.local/state/<wm>.log`, `chezmoi apply` and retry. tty1 starts the host's
+`wm` by itself; any other tty logs in to a plain shell, from which either
+launcher still works.
+
 mango sets its session environment in its own config (`env=` lines in
-`mango/config.conf`), so `dot_zprofile` execs it directly under
+`mango/config.conf`), so `start-mango` runs it directly under
 `dbus-run-session`. Sway has no
 equivalent: its `exec` runs *after* the compositor is already up, which is too
 late for `XDG_CURRENT_DESKTOP` (the portal matches it against `UseIn=` in
 `wlr.portal`) and too late for the Electron/Qt/Firefox Wayland hints. So sway
 goes through `~/.config/sway/start-sway`, which is the sway analogue of those
 `env=` blocks and also carries the Bay Trail `LIBVA_DRIVER_NAME=i965` workaround.
-
-Sessions are not logged by default. To debug one that will not start, swap the
-exec in `dot_zprofile.tmpl` for the commented line above it, which redirects to
-`~/.local/state/sway.log`, then `chezmoi apply` and retry.
 
 ### The terminal
 
@@ -427,7 +433,7 @@ so recheck them if an update drops one.
 | `gammastep` | Night colour temperature; started by mango and sway, toggled from the waybar module |
 | `tofi` / `wofi` | Launchers kept for other machines |
 | `fontconfig` | Generic families aliased to Iosevka |
-| `qutebrowser` | `$BROWSER` on void (set only where it is installed); gentoo uses Zen and Brave, set per host; Lain chrome, forced-dark pages, adblock + hosts blocking, balanced hardening (no 3rd-party cookies, WebRTC IP leak off, permissions denied). Filter lists need the python `adblock` module (`python3-adblock` / `dev-python/adblock`); refresh with `:adblock-update` |
+| `qutebrowser` | `$BROWSER` on void (set only where it is installed); gentoo uses Zen, set per host; Lain chrome, forced-dark pages, adblock + hosts blocking, balanced hardening (no 3rd-party cookies, WebRTC IP leak off, permissions denied). Filter lists need the python `adblock` module (`python3-adblock` / `dev-python/adblock`); refresh with `:adblock-update` |
 
 Fonts are Iosevka throughout, and the **same set on every host** — no per-host
 family, no templated `fonts.conf`. `IosevkaTerm Nerd Font Mono` for terminals and
@@ -517,7 +523,7 @@ doas grub-mkconfig -o /boot/grub/grub.cfg
 
 ### greetd
 
-Not in use. Since 2026-11-18 no host runs a display manager: both log in on tty1 and `dot_zprofile.tmpl` execs the compositor. The two scripts stay here for reference only.
+Not in use. Since 2026-11-18 no host runs a display manager: both log in on a tty and start the compositor from `dot_zprofile.tmpl` (tty1 runs `start-<wm>`). The two scripts stay here for reference only.
 
 `greetd/lain-greet` runs tuigreet on the Linux console, which only has 16 colors, and truecolor gets snapped to the console's defaults. So the script loads the kitty 16-slot mapping into the greeter's VT palette (slot 7 takes kitty's foreground, `highprimary`, since the console has no separate foreground slot), then themes tuigreet by ANSI name. Rose for border, title and prompt, ochre for greeting, text and input, `hightertiary` for the clock. It sits outside the chezmoi root because its target is `/etc/greetd`. The session command differs per host and is passed through as `--cmd`.
 
