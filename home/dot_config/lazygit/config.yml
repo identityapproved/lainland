@@ -9,8 +9,27 @@ git:
   # Background fetch runs ssh on a timer; each one asks KeePassXC to confirm
   # the agent key and steals focus. Fetch by hand with `f` in files/branches.
   autoFetch: false
+  # 0.69 added a builtin renderer and renderer cycling (`|` / `\`); delta stays
+  # for the Lain theme. First entry is the default, cycle to side-by-side.
   diffRenderers:
-    - colorArg: always
+    - name: delta-compact
+      colorArg: always
       command: delta --dark --paging=never --config ~/.config/delta/themes.gitconfig --features lain-lazygit-compact
-      # pager: delta --dark --paging=never --config ~/.config/delta/themes.gitconfig --features lain
-      # pager: delta --dark --paging=never --config ~/.config/delta/themes.gitconfig --features lain-lazygit
+    - name: delta-side-by-side
+      colorArg: always
+      command: delta --dark --paging=never --config ~/.config/delta/themes.gitconfig --features lain
+  log:
+    # ctrl+l (the commits-view log menu that toggles this) is taken by the tmux
+    # pane-nav bind, so default the whole graph on and show every branch.
+    showWholeGraph: true
+    wholeGraphBranches: all
+
+update:
+  # lazygit is xbps-managed; its self-update check can't touch a packaged binary.
+  method: never
+
+keybinding:
+  commits:
+    # ctrl+l is the tmux pane-nav bind; reach the log menu (sort order, whole
+    # graph toggle) with a plain key tmux and the shell leave alone.
+    openLogMenu: I
