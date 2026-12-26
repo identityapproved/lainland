@@ -22,8 +22,8 @@ set $term ~/.config/scripts/term
 
 xwayland enable
 
-# Puts the drop-down console flush with the screen top or the bar.
-set $park ~/.config/sway/scripts/park-console.sh
+# Drop-down console spot: -10 cancels the top gap (inner 6 + outer 4).
+set $park move position 5 ppt -10 px
 
 ### Autostart
 #
@@ -172,10 +172,11 @@ input type:touchpad {
 # Bar:
 #
     # Not started at login: the first press launches it, later presses toggle it.
-    # sway shifts floating windows when the bar resizes the workspace, so the
-    # console is parked again once the layout settles.
-    bindsym $mod+b exec 'pkill -SIGUSR1 -x waybar || waybar & \
-        sleep 0.4; $park'
+    # sway shifts floating windows as the bar maps; the loop puts an open
+    # console back within a frame or two. A first launch takes about a second.
+    bindsym $mod+b exec 'pkill -SIGUSR1 -x waybar || { waybar & sleep 1; }; \
+        for i in 1 2 3 4 5 6 7 8 9 10 11 12; do \
+        swaymsg -q "[app_id=console$] $park"; sleep 0.01; done'
     bindsym $mod+Shift+b exec pkill -SIGUSR2 waybar
 #
 # Focus and movement:
@@ -258,13 +259,11 @@ input type:touchpad {
     # so either reflex works.
     bindsym $mod+i move scratchpad
     bindsym $mod+Shift+i scratchpad show
-    # mango named scratchpad: drop-down console. show toggles it once it is in
-    # the scratchpad; a fresh console is not, so show fails and move hides it;
-    # with no console both fail and one spawns. tmux keeps it across closes.
-    # || true: a failed park must not fall through and spawn a second one.
-    bindsym $mod+t exec swaymsg '[app_id="(^|[.])console$"] scratchpad show' \
-        && ($park || true) \
-        || swaymsg '[app_id="(^|[.])console$"] move scratchpad' \
+    # mango named scratchpad: drop-down console. One command toggles and places
+    # it; with no console nothing succeeds and one spawns. tmux keeps it across
+    # closes.
+    bindsym $mod+t exec swaymsg \
+        '[app_id="(^|[.])console$"] scratchpad show, $park' | grep -q true \
         || $term --id console -e sh -c \
         'tmux new-session -A -s console || exec ${SHELL:-zsh}'
 #
@@ -378,11 +377,10 @@ input type:touchpad {
 # Match both so the rule holds whichever terminal is installed.
 for_window [app_id="termfloat"] floating enable
 for_window [title="termfloat"] floating enable
-# Drop-down console ($mod+t): park it top-center. It maps visible; the key
-# hands it to the scratchpad on the next press.
+# Drop-down console ($mod+t): top-center, in the scratchpad from the start.
 for_window [app_id="(^|[.])console$"] floating enable, \
-    resize set width 90 ppt height 55 ppt, move position 5 ppt 0 ppt, \
-    exec $park
+    resize set width 90 ppt height 55 ppt, move scratchpad, \
+    scratchpad show, $park
 
 # Steam client on 7, games on 8. Proton games get class steam_app_<id>;
 # native games keep their own class or app_id, so each needs a line here.

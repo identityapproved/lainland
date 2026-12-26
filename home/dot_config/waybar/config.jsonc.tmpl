@@ -11,6 +11,10 @@
 {
     "layer": "top",
     "position": "top",
+{{- if ne .wm "mango" }}
+    // Lets sway's drop-down console tuck its 2px border under the bar's.
+    "margin-bottom": -2,
+{{- end }}
     "spacing": 6,
 
     "modules-left": [
