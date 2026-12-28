@@ -8,5 +8,10 @@ use = "sidhantunnithan/bookmarks"
 rev = "f906fd7"
 hash = "22ff15e139196ca35170004fa45db69b"
 
+[[plugin.deps]]
+use = "GianniBYoung/rsync"
+rev = "b5c657a"
+hash = "72828957273094ed0ef52792e3290900"
+
 [flavor]
 deps = []

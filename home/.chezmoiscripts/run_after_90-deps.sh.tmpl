@@ -152,6 +152,20 @@ else
     miss_opt="$miss_opt qt6-wayland"
 fi
 
+# yazi's plugins come from `ya pkg`, and init.lua fails without them.
+if have ya; then
+    ya_missing=""
+    for p in $(sed -n 's/^use = "\(.*\)"$/\1/p' "$HOME/.config/yazi/package.toml" 2>/dev/null); do
+        n=${p##*[/:]}
+        [ -e "$HOME/.config/yazi/plugins/$n.yazi/main.lua" ] || ya_missing="$ya_missing $n"
+    done
+    if [ -n "$ya_missing" ]; then
+        printf '  %-14s missing:%s (run: ya pkg install)\n' yazi-plugins "$ya_missing"
+    else
+        printf '  %-14s ok\n' yazi-plugins
+    fi
+fi
+
 # The terminal group is any-of, not all-of: .config/scripts/term resolves to
 # whichever of these is installed, so one is a pass.
 term_found=""

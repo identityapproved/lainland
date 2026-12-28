@@ -30,8 +30,8 @@ desc = "Go ~/downloads"
 
 [[mgr.prepend_keymap]]
 on = [ "R" ]
-run = "plugin rsync"
-desc = "Copy files using rsync"
+run = "plugin rsync -- --remember"
+desc = "Copy files using rsync (remembers the target)"
 
 [[mgr.prepend_keymap]]
 on = [ "z" ]

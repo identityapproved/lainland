@@ -61,6 +61,10 @@ home/dot_config/clipse/tmp_files/
 home/dot_config/spotify/prefs
 home/dot_config/spotify/Users/
 
+# yazi plugins are installed by `ya pkg` from package.toml; only ours is tracked.
+home/dot_config/yazi/plugins/*
+!home/dot_config/yazi/plugins/raw.yazi/
+
 # Python bytecode from the waybar/liferea/mango helper scripts
 __pycache__/
 *.pyc

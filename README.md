@@ -78,23 +78,19 @@ dconf rather than files --
 the only thing that still asks you to run a command, and it hands you that
 command rather than a list of names.
 
-The one thing chezmoi does *not* do for you is yazi's plugins. They are tracked
-in this repo and symlinked in like any other config, so a fresh apply already
-has them -- there is nothing to run to make yazi work. But `ya pkg` writes real
-files where chezmoi wants symlinks, so letting it run on every apply would leave
-`chezmoi status` permanently dirty. Updating a plugin is therefore deliberate
-and manual:
+The one thing chezmoi does *not* do for you is yazi's plugins. Only our own are
+in this repo (`raw.yazi` and the `lain.yazi` flavor); the rest are listed in
+`yazi/package.toml` and `ya` installs them, so a fresh machine needs one command
+before yazi loads (`90-deps` reminds you):
 
 ```bash
-ya pkg upgrade                        # rewrites the symlinks as real files
-chezmoi re-add ~/.config/yazi/plugins # fold the new content back into the repo
-chezmoi apply                         # restore the symlinks
+ya pkg install                # the revisions pinned in package.toml
+ya pkg add <owner>/<repo>     # add one
+ya pkg upgrade                # update all
 ```
 
-Adding one is the same shape, with `ya pkg add <owner>/<repo>` first. Note that
-`yazi/package.toml` lists only what `ya` installed; `raw.yazi` is written here
-and lives in the repo alone, which is why the repo -- not `package.toml` --
-is the source of truth here.
+`package.toml` is symlinked and `ya` writes through the link, so adding or
+upgrading shows up as a diff here. Commit it.
 
 `--source` is recorded in the generated config, so later `chezmoi` commands
 need no flags. To answer the prompts non-interactively, note that
