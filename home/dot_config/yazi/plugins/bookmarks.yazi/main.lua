@@ -1,4 +1,4 @@
---- @since 25.4.8
+--- @since 25.5.28
 -- stylua: ignore
 local SUPPORTED_KEYS = {
 	{ on = "0", desc = "Free" }, { on = "1", desc = "Free" }, { on = "2", desc = "Free" }, { on = "3", desc = "Free" }, { on = "4", desc = "Free"},
@@ -93,6 +93,10 @@ end)
 local _load_last = ya.sync(function(state)
 	ps.sub_remote("@bookmarks-last", function(body)
 		state.last_dir = body
+		-- the persisted entry keeps the key it was saved with; use the configured one
+		if state.last_dir then
+			state.last_dir.on = state.last_key
+		end
 
 		if state.last_mode ~= "dir" then
 			ps.unsub_remote("@bookmarks-last")
@@ -104,7 +108,7 @@ local _save_last = ya.sync(function(state, persist, imediate)
 	local file = _get_bookmark_file()
 
 	local curr = {
-		on = "'",
+		on = state.last_key,
 		desc = _generate_description(file),
 		path = tostring(file.url),
 		is_parent = file.is_parent,
@@ -129,6 +133,9 @@ local save_last_dir = ya.sync(function(state)
 	ps.sub("cd", function() _save_last(state.last_persist, false) end)
 
 	ps.sub("hover", function()
+		if not state.curr_dir then
+			return
+		end
 		local file = _get_bookmark_file()
 		state.curr_dir.desc = _generate_description(file)
 		state.curr_dir.path = tostring(file.url)
@@ -310,46 +317,40 @@ return {
 			end
 
 			if bookmarks[selected].is_parent then
-				ya.mgr_emit("cd", { bookmarks[selected].path })
+				ya.emit("cd", { bookmarks[selected].path })
 			else
-				ya.mgr_emit("reveal", { bookmarks[selected].path })
+				ya.emit("reveal", { bookmarks[selected].path })
+				ya.emit("escape", { filter = true })
+				ya.emit("reveal", { bookmarks[selected].path })
 			end
 		elseif action == "delete" then
 			delete_bookmark(selected)
 		end
 	end,
 	setup = function(state, args)
-		if not args then
-			return
-		end
+		args = args or {}
 
-		if type(args.last_directory) == "table" then
-			if args.last_directory.enable then
-				if args.last_directory.mode == "mark" then
-					state.last_persist = args.last_directory.persist
-					state.last_mode = "mark"
-				elseif args.last_directory.mode == "jump" then
-					state.last_persist = args.last_directory.persist
-					state.last_mode = "jump"
-				elseif args.last_directory.mode == "dir" then
-					state.last_persist = args.last_directory.persist
-					state.last_mode = "dir"
-					save_last_dir()
-				else
-					-- default
-					state.last_persist = args.last_directory.persist
-					state.last_mode = "dir"
-					save_last_dir()
-				end
+		local last_directory = type(args.last_directory) == "table" and args.last_directory or {}
+		if last_directory.enable ~= false then
+			state.last_key = type(last_directory.key) == "string" and last_directory.key or "`"
+			state.last_persist = last_directory.persist
+			if last_directory.mode == "mark" then
+				state.last_mode = "mark"
+			elseif last_directory.mode == "jump" then
+				state.last_mode = "jump"
+			else
+				-- default
+				state.last_mode = "dir"
+				save_last_dir()
+			end
 
-				if args.last_directory.persist then
-					_load_last()
-				end
+			if last_directory.persist then
+				_load_last()
 			end
 		end
 
-		if args.persist == "all" or args.persist == "vim" then
-			state.persist = args.persist
+		if args.persist ~= "none" then
+			state.persist = args.persist == "vim" and "vim" or "all"
 			_load_state()
 		end
 
@@ -371,6 +372,8 @@ return {
 
 		if type(args.show_keys) == "boolean" then
 			state.show_keys = args.show_keys
+		else
+			state.show_keys = true
 		end
 
 		state.notify = {
