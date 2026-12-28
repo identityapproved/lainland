@@ -103,6 +103,8 @@ output * scale 1
 # this one comma-separated value.
 input type:keyboard {
     xkb_layout us,ua
+    # Right Alt types Spanish on us (n, vowels, /); trailing comma: ua default.
+    xkb_variant altgr-intl,
     xkb_options grp:shifts_toggle,grp:sclk_toggle,caps:swapescape
 }
 
