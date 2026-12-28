@@ -35,4 +35,4 @@ set_key document-font-name 'Iosevka Nerd Font 11'
 set_key monospace-font-name 'IosevkaTerm Nerd Font Mono 11'
 
 echo ">> Done. Restart GTK apps to pick it up; Qt apps follow QT_QPA_PLATFORMTHEME=qt6ct,"
-echo "   which mango/config.conf exports, so those need a compositor restart."
+echo "   which start-sway exports, so those need a sway restart."

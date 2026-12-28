@@ -290,8 +290,8 @@ sh scripts/setup-gtk-qt.sh
 Two more details worth knowing. libadwaita ignores `gtk-theme-name` entirely, so
 `~/.config/gtk-4.0/gtk.css` is a one-line `@import` of the theme's own sheet —
 edit the theme, not that file. And Qt reads none of the GTK settings: the
-palette only applies with `QT_QPA_PLATFORMTHEME=qt6ct`, which `mango/config.conf`
-sets (sway does not set it yet).
+palette only applies with `QT_QPA_PLATFORMTHEME=qt6ct`, which `start-sway`
+exports.
 
 ### Terminal / shell
 

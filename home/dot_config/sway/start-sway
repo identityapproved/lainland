@@ -18,6 +18,8 @@ export MOZ_ENABLE_WAYLAND=1
 # GPUs (radeonsi on Gentoo) are picked by mesa on its own.
 [ -e /usr/lib/dri/i965_drv_video.so ] && export LIBVA_DRIVER_NAME=i965
 export QT_QPA_PLATFORM='wayland;xcb'
+# Qt ignores the GTK theme; qt6ct applies the Lain palette, and covers Qt5 too.
+export QT_QPA_PLATFORMTHEME=qt6ct
 export SDL_VIDEODRIVER=wayland
 export CLUTTER_BACKEND=wayland
 export ELECTRON_ENABLE_WAYLAND=1
