@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # waybar custom/nb — open todo count for the nb notebook in $NB_DIR.
 #
-# waybar is started from mango's exec-once, which does not run a login shell, so
-# NB_DIR from .zprofile cannot be relied on here — it is pinned below, same as
-# toggle_mic.sh pins its device name. The pin is unconditional, not
+# NB_DIR from .zprofile is not relied on here, since waybar can be started from
+# outside a login session — it is pinned below. The pin is unconditional, not
 # "${NB_DIR:-...}": waybar outlives config changes, and a stale NB_DIR inherited
 # from the session that launched it would otherwise win and send nb at a dead
 # path, which nb answers by bootstrapping an empty notebook there.

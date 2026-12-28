@@ -1,6 +1,6 @@
 # .zshrc — interactive shells only. Thin loader.
 #
-# zsh load order: .zshenv (all shells) -> .zprofile (login: PATH, mango exec)
+# zsh load order: .zshenv (all shells) -> .zprofile (login: PATH, sway on tty1)
 #                 -> .zshrc (this file) -> .zlogin.
 #
 # Real config lives in $XDG_CONFIG_HOME/zsh/rc.d/*.zsh, sourced below in filename

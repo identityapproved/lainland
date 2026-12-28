@@ -15,7 +15,7 @@ set $right l
 # Preferred terminal emulator. Resolved at chezmoi apply time by
 # ~/.config/scripts/term, which picks the first installed of
 # foot/kitty/ghostty/alacritty and normalises the per-emulator flag
-# spelling. Same indirection as mango/config.conf.
+# spelling.
 set $term ~/.config/scripts/term
 # Application launcher (lain colors)
 # Launcher is tofi; see .config/tofi/config. wmenu was retired with $mod+d.
@@ -43,12 +43,11 @@ exec --no-startup-id sh -c 'pgrep -x mpd >/dev/null || mpd'
 exec --no-startup-id sh -c 'pgrep -x mpDris2 >/dev/null || pgrep -x mpd-mpris >/dev/null && exit; command -v mpDris2 >/dev/null && exec mpDris2; sleep 3; exec mpd-mpris -no-instance'
 exec --no-startup-id /usr/libexec/polkit-gnome-authentication-agent-1
 exec --no-startup-id mako
-# On-screen display for volume and brightness, as on mango.
+# On-screen display for volume and brightness.
 exec --no-startup-id swayosd-server
-# Night colour temperature. Reads ~/.config/gammastep/config.ini, so mango and
-# sway share one set of values. Guarded like the daemons above so a session
-# restarted over a live one does not leave two instances fighting over the
-# gamma ramp.
+# Night colour temperature. Reads ~/.config/gammastep/config.ini. Guarded like
+# the daemons above so a session restarted over a live one does not leave two
+# instances fighting over the gamma ramp.
 exec --no-startup-id sh -c 'pgrep -x gammastep >/dev/null || gammastep &'
 # Boot the tmux server with no client attached. tmux/tmux.conf restores the
 # saved sessions as the server starts, so they exist, detached,
@@ -98,7 +97,7 @@ output * scale 1
 #
 # Keyboard
 # us,ua cycled by both Shifts together (60% boards have no Scroll Lock key),
-# Scroll Lock kept to match mango/config.conf.
+# Scroll Lock works too.
 # sway keeps only the last xkb_options line, so caps:swapescape has to share
 # this one comma-separated value.
 input type:keyboard {
@@ -133,14 +132,6 @@ input type:touchpad {
 
 ### Key bindings
 #
-# Kept in step with mango/config.conf, which is the daily driver -- same key,
-# same action, so muscle memory carries between hosts. Where mango does
-# something sway cannot express the key is left unbound with a note, rather
-# than quietly repurposed.
-#
-# One deliberate divergence from mango: the launcher is tofi where mango uses
-# walker, since walker is not packaged for Void. Same key either way.
-#
 # Terminal:
 #
     # Mod+Return attaches to the tmux server started at login, which already
@@ -149,8 +140,6 @@ input type:touchpad {
     bindsym $mod+Return exec $term -e tmux new-session -A -s main
     bindsym $mod+Shift+Return exec $term
     bindsym $mod+Ctrl+Return exec $term --float
-    # $mod+c is free: clipse is retired on every host, so mango has no SUPER+c
-    # either and there is nothing here to mirror.
 #
 # Core actions:
 #
@@ -160,16 +149,12 @@ input type:touchpad {
     bindsym $mod+space exec tofi-drun
     bindsym $mod+f fullscreen
     bindsym $mod+v floating toggle
-    # mango toggleglobal shows a window on every tag; sticky is sway's version.
+    # Sticky: a floating window shows on every workspace.
     bindsym $mod+g sticky toggle
     bindsym $mod+Shift+m exec swaynag -t warning -m 'Exit sway?' -B 'Yes, exit sway' 'swaymsg exit'
 
-    # No sway analogue, left unbound rather than repurposed:
-    #   $mod+Shift+f  mango togglefakefullscreen
-    #   $mod+a        mango togglemaximizescreen
-    #   $mod+o        mango toggleoverlay
-    # No screen locking on this laptop; swaylock and wlogout are not installed.
-    #   $mod+F12 / $mod+Shift+F12
+    # $mod+F12 / $mod+Shift+F12 are free: no screen locking on this laptop,
+    # swaylock and wlogout are not installed.
 #
 # Bar:
 #
@@ -189,9 +174,7 @@ input type:touchpad {
     bindsym $mod+$right focus right
     bindsym $mod+Tab focus next
 
-    # mango needs scripts/focus-floating.sh here because focusstack has no
-    # floating filter; sway treats the floating layer as a focus target, so
-    # mode_toggle covers the same $mod+d muscle memory with no script.
+    # Jump between the tiled and the floating layer.
     bindsym $mod+d focus mode_toggle
     bindsym $mod+Shift+d focus floating
 
@@ -204,18 +187,13 @@ input type:touchpad {
 #
 # Layout:
 #
-    # mango switch_layout cycles its tiling layouts; this is the nearest sway has.
     bindsym $mod+n layout toggle split tabbed stacking
     # No Alt binds: VMs use Alt as the guest super key, and a host bind would
     # swallow it before the guest sees it.
-    # mango binds $mod+backslash to its overview; sway has none. This is just
-    # a second cycle key.
+    # A second cycle key.
     bindsym $mod+Shift+Tab focus next
-
-    # mango scroller-layout binds have no sway equivalent at all:
-    #   $mod+Ctrl+e, $mod+x, $mod+Shift+{Left,Right,Up,Down}
 #
-# Workspaces (mango tags 1-9; it has no tag 10):
+# Workspaces:
 #
     bindsym $mod+1 workspace 1
     bindsym $mod+2 workspace 2
@@ -237,18 +215,17 @@ input type:touchpad {
     bindsym $mod+Shift+8 move container to workspace 8
     bindsym $mod+Shift+9 move container to workspace 9
 
-    # mango viewtoleft/viewtoright and their _have_client variants. sway has no
-    # empty workspaces, so both pairs collapse onto prev/next_on_output.
+    # Previous/next workspace, on arrows and on comma/period.
     bindsym $mod+Left workspace prev_on_output
     bindsym $mod+Right workspace next_on_output
     bindsym $mod+comma workspace prev_on_output
     bindsym $mod+period workspace next_on_output
 
-    # mango tagtoleft / tagtoright.
+    # Carry the container to the previous/next workspace.
     bindsym $mod+Ctrl+Left move container to workspace prev_on_output
     bindsym $mod+Ctrl+Right move container to workspace next_on_output
 
-    # mango axisbind: scroll over the desktop to change tag.
+    # Scroll with $mod held to change workspace.
     bindsym --whole-window $mod+button4 workspace prev_on_output
     bindsym --whole-window $mod+button5 workspace next_on_output
 #
@@ -256,12 +233,10 @@ input type:touchpad {
 #
     bindsym $mod+minus move scratchpad
     bindsym $mod+equal scratchpad show
-    # mango minimized / restore_minimized. sway has one mechanism where mango
-    # has two, so these land on the same thing as the pair above; both are kept
-    # so either reflex works.
+    # Same as the pair above, on letters; both are kept so either reflex works.
     bindsym $mod+i move scratchpad
     bindsym $mod+Shift+i scratchpad show
-    # mango named scratchpad: drop-down console. One command toggles and places
+    # Drop-down console. One command toggles and places
     # it; with no console nothing succeeds and one spawns. tmux keeps it across
     # closes.
     bindsym $mod+t exec swaymsg \
@@ -269,7 +244,7 @@ input type:touchpad {
         || $term --id console -e sh -c \
         'tmux new-session -A -s console || exec ${SHELL:-zsh}'
 #
-# Resize (mango resizewin, +/-50px):
+# Resize:
 #
     bindsym $mod+Ctrl+Shift+$right resize grow width 50 px
     bindsym $mod+Ctrl+Shift+$left resize shrink width 50 px
@@ -280,7 +255,7 @@ input type:touchpad {
     bindsym $mod+Ctrl+Shift+Up resize shrink height 50 px
     bindsym $mod+Ctrl+Shift+Down resize grow height 50 px
 #
-# Move floating window (mango movewin):
+# Move floating window:
 #
     bindsym Ctrl+Shift+Left move left 50 px
     bindsym Ctrl+Shift+Right move right 50 px
@@ -291,8 +266,7 @@ input type:touchpad {
 #
     bindsym $mod+Shift+x gaps inner all plus 1
     bindsym $mod+Shift+z gaps inner all minus 1
-    # mango togglegaps flips gaps off and back; this resets to the defaults set
-    # in the Appearance block above.
+    # Reset to the defaults set in the Appearance block above.
     bindsym $mod+Shift+r gaps inner all set 6; gaps outer all set 4
 #
 # Monitors:
@@ -304,8 +278,8 @@ input type:touchpad {
 #
 # Media and hardware:
 #
-# swayosd draws the volume/brightness bar, same as mango. It styles itself from
-# ~/.config/swayosd/style.css, which both hosts share.
+# swayosd draws the volume/brightness bar. It styles itself from
+# ~/.config/swayosd/style.css.
     bindsym --locked XF86AudioRaiseVolume exec swayosd-client --output-volume raise --max-volume 150
     bindsym --locked XF86AudioLowerVolume exec swayosd-client --output-volume lower
     bindsym --locked XF86AudioMute exec swayosd-client --output-volume mute-toggle
@@ -323,10 +297,6 @@ input type:touchpad {
 #
 # Screenshots:
 #
-# One script for all three compositors -- it only calls grim/slurp/satty, so
-# nothing in it is compositor-specific. Lives in the shared scripts/ dir because
-# .chezmoiignore drops .config/mango on this host.
-#
     bindsym Print exec ~/.config/scripts/screenshot.sh full
     bindsym $mod+Print exec ~/.config/scripts/screenshot.sh output
     bindsym $mod+Shift+Print exec ~/.config/scripts/screenshot.sh region
@@ -335,8 +305,7 @@ input type:touchpad {
 #
 # Keyboard pointer:
 #
-# Sway only; mango has no counterpart yet. wl-kbptr picks a spot by label
-# (tile, then bisect). In bisect Enter/Space only move; g/h/b click
+# wl-kbptr picks a spot by label (tile, then bisect). In bisect Enter/Space only move; g/h/b click
 # left/right/middle. Shift detects clickable areas and clicks the pick.
 #
     bindsym $mod+semicolon exec wl-kbptr

@@ -1,24 +1,13 @@
 // Waybar. chezmoi template -- edit config.jsonc.tmpl, not ~/.config/waybar/config.jsonc.
-//
-// Three modules have no portable name, so they are switched on .wm:
-//   workspaces  mango: ext/workspaces (mango implements ext-workspace)
-//               sway: sway/workspaces
-//   window      mango has no waybar module; scripts/mango-ipc.py feeds
-//               custom/window over mmsg. sway has native ones.
-//   language    same story -- custom/language via mango-ipc on mango.
-//
-// Everything else below is compositor-agnostic and shared by every host.
 {
     "layer": "top",
     "position": "top",
-{{- if ne .wm "mango" }}
     // Lets sway's drop-down console tuck its 2px border under the bar's.
     "margin-bottom": -2,
-{{- end }}
     "spacing": 6,
 
     "modules-left": [
-        {{ if eq .wm "mango" }}"ext/workspaces"{{ else }}"sway/workspaces"{{ end }},
+        "sway/workspaces",
         "custom/tasks",
         "custom/nb"
         // Parked, not deleted: uncomment the name here and the definition
@@ -29,7 +18,7 @@
         //   "custom/cava"     audio visualiser (cava itself stays, rmpc uses it)
     ],
     "modules-center": [
-        {{ if eq .wm "mango" }}"custom/window"{{ else }}"sway/window"{{ end }}
+        "sway/window"
     ],
     "modules-right": [
         "custom/weather",
@@ -41,37 +30,23 @@
         "custom/mic",
         "custom/gammastep",
         "tray",
-        {{ if eq .wm "mango" }}"custom/language"{{ else }}"sway/language"{{ end }},
+        "sway/language",
         "clock"
         // Parked, not deleted:
         //   "custom/power"   wlogout power button
     ],
 
-{{ if eq .wm "mango" }}    "ext/workspaces": {
-        "format": "{name}",
-        "on-click": "activate",
-        "sort-by-id": true
-    },
-{{ else }}    "sway/workspaces": {
+    "sway/workspaces": {
         "format": "{name}",
         "disable-scroll": true
     },
-{{ end }}{{ if eq .wm "mango" }}    "custom/window": {
-        "exec": "~/.config/scripts/mango-ipc.py title --max 80",
-        "escape": false,
-        "tooltip": false
-    },
-    "custom/language": {
-        "exec": "~/.config/scripts/mango-ipc.py layout",
-        "tooltip": false
-    },
-{{ else }}    "sway/window": {
+    "sway/window": {
         "max-length": 80
     },
     "sway/language": {
         "format": "{short}"
     },
-{{ end }}    // Pomodoro. Parked; scripts/pomodoro_timer.sh is untouched.
+    // Pomodoro. Parked; scripts/pomodoro_timer.sh is untouched.
     // "custom/timer": {
     //     "exec": "~/.config/waybar/scripts/pomodoro_timer.sh",
     //     "return-type": "json",

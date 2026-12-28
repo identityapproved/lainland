@@ -1,8 +1,8 @@
 # gammastep — night colour temperature shift.
 #
-# Shared by every host: mango starts it from an exec-once, sway from an exec.
-# The binary talks wlr-gamma-control-unstable-v1, which both compositors
-# implement, so no root/DRM access is needed.
+# Shared by every host; sway/config starts it. The binary talks
+# wlr-gamma-control-unstable-v1, which sway implements, so no root/DRM access is
+# needed.
 #
 # Config is only read from ~/.config/gammastep/config.ini; without the binary
 # the file is inert, like the launcher configs.

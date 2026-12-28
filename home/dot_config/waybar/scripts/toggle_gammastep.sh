@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
-# gammastep control for waybar (mango + sway).
+# gammastep control for waybar.
 #
 # gammastep has no IPC and no status file, so the process itself is the state:
 # running means the night shift is applied, absent means the ramp is untouched.
 # Settings all come from ~/.config/gammastep/config.ini -- no flags here, so the
-# module and the compositor autostarts cannot drift apart.
-#
-# mango's spawn binds don't run a shell, hence the logic lives here rather than
-# being chained with && in a keybind.
+# module and sway's autostart cannot drift apart.
 set -euo pipefail
 
 # MDI glyphs, as in toggle_mic.sh. Moon = shift applied, sun = native ramp.

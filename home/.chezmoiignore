@@ -7,25 +7,10 @@
    installed (fish, tofi, wofi, sioyek, spotify ...) are inert, and land ready
    for the machine that does have them.
 
-   Three kinds of thing are listed below. Mutually exclusive choices, where
-   applying both would be ambiguous rather than harmless -- the window-manager
-   trees and their portal configs. Retired configs kept as reference, which
-   are switched off on every host rather than per-host. And configs tuned for
-   one machine's hardware, which would be wrong rather than inert elsewhere.
-
-   mako is deliberately in neither list: it is the notification daemon on every
-   host now that sway has moved off swaync, so it applies everywhere.
+   Two kinds of thing are listed below. Retired configs kept as reference, which
+   are switched off on every host. And configs linked only where their tool is
+   installed.
 */ -}}
-{{ if ne .wm "mango"    }}.config/mango{{ end }}
-{{ if ne .wm "sway"     }}.config/sway{{ end }}
-
-{{/*
-   xdg-desktop-portal reads $XDG_CURRENT_DESKTOP-portals.conf, and each
-   compositor sets a different value: mango -> wlroots, sway -> sway.
-   Only the matching one is installed.
-*/ -}}
-{{ if ne .wm "mango"    }}.config/xdg-desktop-portal/wlroots-portals.conf{{ end }}
-{{ if ne .wm "sway"     }}.config/xdg-desktop-portal/sway-portals.conf{{ end }}
 
 {{/*
    Tracked as reference, deliberately never linked on any host. The configs stay
@@ -38,10 +23,10 @@
      spotify  the spicetify theme outlived the account.
      clipse   retired on every host; it was a `go install` binary, never a
               package, so it is not in the deps script either.
-     wlogout  not used on mango or sway; neither host has a power menu.
-     wofi     tofi is the launcher on sway, walker on mango.
+     wlogout  not used; neither host has a power menu.
+     wofi     tofi is the launcher.
 
-   Unconditional, not switched on .wm: none of these is host-specific.
+   Unconditional: none of these is host-specific.
 */ -}}
 .config/ncmpcpp
 .config/aerc

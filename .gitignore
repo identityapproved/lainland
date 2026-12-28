@@ -65,6 +65,6 @@ home/dot_config/spotify/Users/
 home/dot_config/yazi/plugins/*
 !home/dot_config/yazi/plugins/raw.yazi/
 
-# Python bytecode from the waybar/liferea/mango helper scripts
+# Python bytecode from the waybar/liferea helper scripts
 __pycache__/
 *.pyc

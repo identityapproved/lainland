@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Mic mute control for the compositor binds and the waybar custom/mic module.
-# Acts on whatever source PipeWire currently defaults to. mango's spawn binds
-# don't run a shell, hence the logic lives here instead of being chained with &&
-# in the keybind.
+# Mic mute control for the sway binds and the waybar custom/mic module, which
+# share it. Acts on whatever source PipeWire currently defaults to.
 set -euo pipefail
 
 SRC="@DEFAULT_SOURCE@"

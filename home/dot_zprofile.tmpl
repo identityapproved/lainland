@@ -14,9 +14,8 @@ unset _f
 
 # Flatpak exports reach XDG_DATA_DIRS via /etc/profile.d/flatpak.sh (sourced by
 # /etc/zsh/zprofile) before the compositor starts; setting them here duplicated them.
-# Do not set XDG_DATA_DIRS in mango/config.conf either (it would clobber this).
 
-# nb notebooks. Set before the mango exec below so everything the compositor
+# nb notebooks. Set before start-sway below so everything the compositor
 # spawns (waybar's nb module, terminals) sees the same notebook dir.
 export NB_DIR="$HOME/nb"
 
@@ -26,19 +25,17 @@ export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-$HOME/.ssh}/ssh-agent.socket"
 ssh-add -l >/dev/null 2>&1
 [ $? -eq 2 ] && rm -f "$SSH_AUTH_SOCK" && ssh-agent -a "$SSH_AUTH_SOCK" >/dev/null
 
-# Compositor launchers: tty1 starts the host's `wm` by itself (below), any
-# other tty can run `start-sway` or `start-mango` by hand. Session output goes
-# to /dev/null, not the tty, and the launcher returns to this shell on exit.
-# To debug a session, swap /dev/null for ~/.local/state/<wm>.log and retry.
+# tty1 starts sway by itself (below), any other tty can run `start-sway` by
+# hand. Session output goes to /dev/null, not the tty, and the launcher returns
+# to this shell on exit. To debug a session, swap /dev/null for
+# ~/.local/state/sway.log and retry.
 #
 # sway goes through .config/sway/start-sway rather than `dbus-run-session sway`:
-# mango sets its session env with `env=` lines in mango/config.conf, but sway's
-# `exec` runs after the compositor is up, too late for XDG_CURRENT_DESKTOP (the
-# portal matches it against UseIn= in wlr.portal) and the Electron/Qt/Firefox
-# Wayland hints. start-sway is the sway analogue of those env blocks.
-start-sway()  { "$HOME/.config/sway/start-sway" "$@" >/dev/null 2>&1; }
-start-mango() { dbus-run-session mango "$@" >/dev/null 2>&1; }
+# its `exec` runs after the compositor is up, too late for XDG_CURRENT_DESKTOP
+# (the portal matches it against UseIn= in wlr.portal) and the
+# Electron/Qt/Firefox Wayland hints, so start-sway exports them first.
+start-sway() { "$HOME/.config/sway/start-sway" "$@" >/dev/null 2>&1; }
 
 if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-  start-{{ .wm }}
+  start-sway
 fi

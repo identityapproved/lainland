@@ -3,14 +3,17 @@
 > *Let's all love Lain.*
 
 One dotfiles repo for every machine, themed on a cohesive Serial Experiments
-Lain palette. Configuration is applied by [chezmoi](https://chezmoi.io); the
-only thing that varies per host is which window manager tree gets installed.
+Lain palette. Configuration is applied by [chezmoi](https://chezmoi.io), one
+branch for every host.
 
-Currently: sway on both machines, a Gentoo desktop and a Void laptop. The
-Gentoo box ran [mango](https://github.com/DreamMaoMao/mango) until December
-2026 and moved to sway fully; the mango tree stays as a parked target
-(`wm=mango` still applies it), not in daily use. Hyprland used to be a third
-target; see [Why not Hyprland](#why-not-hyprland).
+Only the sway configs are maintained: sway runs on both machines, a Gentoo
+desktop and a Void laptop. The other WMs live on archive branches and get no
+updates:
+
+| Branch | State |
+|---|---|
+| [`archive/mango`](../../tree/archive/mango) | [mango](https://github.com/DreamMaoMao/mango), ran on the Gentoo box until December 2026 |
+| [`archive/hyprland`](../../tree/archive/hyprland) | Hyprland, old; never properly maintained, themed or configured |
 
 > [!WARNING]
 > These dotfiles are still in progress. Use at your own risk.
@@ -33,8 +36,8 @@ target; see [Why not Hyprland](#why-not-hyprland).
 ```
 .chezmoiroot            -> "home"; everything else here is not $HOME material
 home/                   chezmoi source root
-  .chezmoi.toml.tmpl    prompts once for wm + host at `chezmoi init`
-  .chezmoiignore        template; the per-WM and per-daemon switches
+  .chezmoi.toml.tmpl    prompts once for the per-host values at `chezmoi init`
+  .chezmoiignore        template; retired configs and per-tool switches
   .chezmoiexternal.toml git repos chezmoi clones: zsh plugins, TPM, lain.tmux
   .chezmoiscripts/      run during apply, never installed: bat cache, GSettings,
                         and the dependency report
@@ -46,7 +49,6 @@ home/                   chezmoi source root
 scripts/                GSettings helpers (gtk theme, liferea); dconf is not a file
 grub/lain/              GRUB theme; installed by hand into /boot, not by chezmoi
 greetd/lain-greet       tuigreet wrapper (unused: no host runs greetd, see below)
-greetd/mango-session    mango session with output in a log (unused, same)
 assets/                 README screenshots
 ```
 
@@ -98,7 +100,6 @@ need no flags. To answer the prompts non-interactively, note that
 
 ```bash
 chezmoi init --source ~/github/lainland \
-  --promptString "Window manager (mango/sway)=sway" \
   --promptString "Short host name=$(hostname)"
 ```
 
@@ -107,18 +108,17 @@ chezmoi init --source ~/github/lainland \
 
 | Prompt | Values | Effect |
 |---|---|---|
-| `wm` | `mango`, `sway` | selects which WM tree is applied |
 | `host` | short hostname | reserved for per-host rules |
 | `musicDir` | path, default `~/Music` | mpd `music_directory` and rmpc `lyrics_dir` |
 | `lat` / `lon` | decimal degrees, or empty | gammastep's manual location; empty leaves it to gammastep |
 
 Everything else is applied on every machine. Configs for tools that are not
 installed are inert, and are there ready for the machine that does have them —
-one branch, true on every host. Only the three
-window-manager trees are mutually exclusive, so only they are switched.
+one branch, true on every host. The exceptions are in `.chezmoiignore`: retired
+configs, and a few linked only where their tool is installed.
 
 chezmoi runs in **symlink mode**: it links managed *files* back into this repo,
-so editing `~/.config/mango/config.conf` edits the repo. Two consequences:
+so editing `~/.config/sway/config` edits the repo. Two consequences:
 
 - `~/.config/liferea` and `~/.config/vesktop` stay real directories holding
   their own live state (feed lists, session data), with only the themed files
@@ -158,86 +158,41 @@ chezmoi -c ~/.config/chezmoi-private/chezmoi.toml apply
 
 ---
 
-## The WM switch
+## The session
 
-Three modules have no portable name across compositors, so `waybar` is a
-template:
+### Starting sway
 
-| Module | mango | sway |
-|---|---|---|
-| workspaces | `ext/workspaces` | `sway/workspaces` |
-| window title | `custom/window` | `sway/window` |
-| keyboard layout | `custom/language` | `sway/language` |
+`dot_zprofile` defines a launcher for a tty login, `start-sway`. Session output
+goes to `/dev/null` rather than the tty, and the launcher drops back to the
+shell when sway exits. To debug a session that will not start, swap `/dev/null`
+in `dot_zprofile.tmpl` for `~/.local/state/sway.log`, `chezmoi apply` and retry.
+tty1 starts sway by itself; any other tty logs in to a plain shell, from which
+the launcher still works.
 
-mango implements `ext-workspace`, so waybar's generic `ext/workspaces` module
-works. It has no window-title or layout module at all, so
-`~/.config/scripts/mango-ipc.py` feeds both over `mmsg`.
-
-Two other things vary, and each is switched a different way:
-
-| What | How |
-|---|---|
-| the compositor tree | `.chezmoiignore` installs one of `.config/{mango,sway}` |
-| the tty1 autostart | `dot_zprofile.tmpl` runs `start-<wm>` |
-
-The notification daemon used to be a third: sway ran `swaync` and mango
-`mako`, and shipping both to one host would have been ambiguous rather than
-merely inert. sway has since moved to `mako` as well, so one daemon now applies
-everywhere and nothing is switched. Contrast the launcher configs
-(`tofi`/`wofi`/`walker`), which stay installed everywhere and simply do nothing
-without their binary.
-
-### Starting a session
-
-`dot_zprofile` defines two launchers for a tty login, `start-sway` and
-`start-mango`. Session output goes to `/dev/null` rather than the tty, and the
-launcher drops back to the shell when the compositor exits. To debug a session
-that will not start, swap `/dev/null` in `dot_zprofile.tmpl` for
-`~/.local/state/<wm>.log`, `chezmoi apply` and retry. tty1 starts the host's
-`wm` by itself; any other tty logs in to a plain shell, from which either
-launcher still works.
-
-mango sets its session environment in its own config (`env=` lines in
-`mango/config.conf`), so `start-mango` runs it directly under
-`dbus-run-session`. Sway has no
-equivalent: its `exec` runs *after* the compositor is already up, which is too
-late for `XDG_CURRENT_DESKTOP` (the portal matches it against `UseIn=` in
-`wlr.portal`) and too late for the Electron/Qt/Firefox Wayland hints. So sway
-goes through `~/.config/sway/start-sway`, which is the sway analogue of those
-`env=` blocks and also carries the Bay Trail `LIBVA_DRIVER_NAME=i965` workaround.
+sway's `exec` runs *after* the compositor is already up, which is too late for
+`XDG_CURRENT_DESKTOP` (the portal matches it against `UseIn=` in `wlr.portal`)
+and too late for the Electron/Qt/Firefox Wayland hints. So sway goes through
+`~/.config/sway/start-sway`, which exports them first and also carries the Bay
+Trail `LIBVA_DRIVER_NAME=i965` workaround.
 
 ### The terminal
 
-The terminal used to be hardcoded seven times over — `kitty` in
-the old Hyprland config, `mango/config.conf` and `tofi/config`, `foot` in
-`sway/config` — so a host without that one binary had a rice with no terminal.
-They all now call `~/.config/scripts/term`, a small generated script that
-chezmoi resolves at apply time with `lookPath`, picking the first installed of
-foot, kitty, ghostty, alacritty.
+The terminal used to be hardcoded in every config that opens one, so a host
+without that one binary had a rice with no terminal. They all now call
+`~/.config/scripts/term`, a small generated script that chezmoi resolves at
+apply time with `lookPath`, picking the first installed of foot, kitty, ghostty,
+alacritty.
 
-On sway, foot runs as a server: `sway/config` starts `foot --server` and `term`
+foot runs as a server: `sway/config` starts `foot --server` and `term`
 opens `footclient` windows against its socket, so fonts and fallback glyphs
-load once per session rather than per window. Without the socket (mango)
+load once per session rather than per window. Without the socket
 `term` runs plain `foot`.
 
 It also normalises the float flag, which each terminal spells differently
-(`--app-id`, `--class`) and each compositor matches differently (mango
-on `title:termfloat`, sway on `app_id="termfloat"`). `term --float` sets *both*
-identities, so one window rule per compositor holds whichever terminal is
-installed. ghostty is the exception: its `--class` must be a GTK application ID,
-which needs a dot, so it gets `lain.termfloat` and sway's rules match the
-suffix.
-
-### Why not Hyprland
-
-Hyprland was the planned next WM for the Gentoo box (its per-app permissions
-looked nice), and got dropped before it was even installed. It wants a lot of
-depth this rice does not need: it left `::gentoo` for a community overlay, and
-pulls a dozen of its own libraries with it (aquamarine, hyprutils, hyprlang,
-hyprgraphics, hyprwire, hyprtoolkit, ...). It threw out wlroots and rebuilt the
-backend and the protocols itself, basically reinventing the wheel that mango and
-sway share. The old configs live on the
-[`archive/hyprland`](../../tree/archive/hyprland) branch.
+(`--app-id`, `--class`). `term --float` sets both the app_id and the title to
+`termfloat`, so sway's float rules hold whichever terminal is installed. ghostty
+is the exception: its `--class` must be a GTK application ID, which needs a dot,
+so it gets `lain.termfloat` and the title rule catches it.
 
 ---
 
@@ -250,15 +205,14 @@ ramps on black) and its semantic roles rather than picking hexes by eye.
 
 | Tool | Notes |
 |---|---|
-| `mango` | Border, focus, urgent and window-state colors |
-| `sway` | Border colors, keybinds kept in step with mango, `start-sway` session launcher |
+| `sway` | Border colors, keybinds, `start-sway` session launcher |
 | `waybar` | Full bar: workspaces, taskwarrior, nb, weather, storage; pomodoro/media/cava/power parked in the config |
-| `walker` | Launcher; hand-written `themes/lain.{css,toml}` |
+| `walker` | Launcher, kept for reference; hand-written `themes/lain.{css,toml}` |
 | `mako` | Notification daemon on every host, per-urgency colors |
-| `swayosd` | Volume and brightness OSD (mango, sway); shared `style.css` |
+| `swayosd` | Volume and brightness OSD; `style.css` |
 | `wlogout` | Logout/power menu |
-| `awww` | Wallpaper randomizer over the Lain set (mango) |
-| `swaybg` | Wallpaper setter on sway, via `sway/scripts/set-wallpaper.sh` |
+| `awww` | Wallpaper randomizer over the Lain set, kept for reference |
+| `swaybg` | Wallpaper setter, via `sway/scripts/set-wallpaper.sh` |
 | `gtk` / `qt` | Full Lain GTK2/3/4 theme, icon and cursor set, and Qt palette — see below |
 
 ### Toolkits
@@ -274,7 +228,7 @@ dialogs, file pickers and menus match the rest of the rice.
 | `qt5ct` / `qt6ct` | `~/.config` | `colors/Lain.conf` palette, Iosevka, `lainicons` |
 | `xsettingsd` | `~/.config` | carries the theme to X11 clients under XWayland |
 | `nwg-look` | `~/.config` | GTK settings editor; its exports write back into this repo |
-| `xdg-desktop-portal` | `~/.config` | per-WM backend choice; `gtk` first so the Settings portal reaches Flatpak and Electron apps |
+| `xdg-desktop-portal` | `~/.config` | backend choice for sway; `gtk` first so the Settings portal reaches Flatpak and Electron apps |
 
 One step is not a file. GTK3 apps prefer `org.gnome.desktop.interface`
 GSettings keys over `settings.ini` whenever a dconf backend is present, so a
@@ -300,7 +254,7 @@ exports.
 | `foot` | Primary terminal, full 16-color ANSI mapping; server mode on sway, explicit font fallbacks |
 | `kitty` | Second choice, same 16-color mapping |
 | `ghostty` | Third choice, same mapping; kept for trying newer releases |
-| `scripts/term` | Resolves whichever terminal is installed — see The WM switch |
+| `scripts/term` | Resolves whichever terminal is installed — see [The terminal](#the-terminal) |
 | `tmux` | Multiplexer; `lain.tmux` status line, plus resurrect/continuum via TPM |
 | `zsh` | Thin `.zshrc` loader over `~/.config/zsh/rc.d/*.zsh`; Lain fzf colors |
 | `fish` | Kept for other machines; colorscheme now on-palette |
@@ -426,8 +380,9 @@ so recheck them if an update drops one.
 
 | Tool | Notes |
 |---|---|
-| `gammastep` | Night colour temperature; started by mango and sway, toggled from the waybar module |
-| `tofi` / `wofi` | Launchers kept for other machines |
+| `gammastep` | Night colour temperature; started by sway, toggled from the waybar module |
+| `tofi` | Launcher, `$mod+space` |
+| `wofi` | **Tracked, not linked** — tofi is the launcher |
 | `fontconfig` | Generic families aliased to Iosevka |
 | `qutebrowser` | `$BROWSER` on void (set only where it is installed); gentoo uses Zen, set per host; Lain chrome, forced-dark pages, adblock + hosts blocking, balanced hardening (no 3rd-party cookies, WebRTC IP leak off, permissions denied). Filter lists need the python `adblock` module (`python3-adblock` / `dev-python/adblock`); refresh with `:adblock-update` |
 
@@ -519,18 +474,14 @@ doas grub-mkconfig -o /boot/grub/grub.cfg
 
 ### greetd
 
-Not in use. Since 2026-11-18 no host runs a display manager: both log in on a tty and start the compositor from `dot_zprofile.tmpl` (tty1 runs `start-<wm>`). The two scripts stay here for reference only.
+Not in use. Since 2026-11-18 no host runs a display manager: both log in on a tty and start the compositor from `dot_zprofile.tmpl` (tty1 runs `start-sway`). The script stays here for reference only.
 
-`greetd/lain-greet` runs tuigreet on the Linux console, which only has 16 colors, and truecolor gets snapped to the console's defaults. So the script loads the kitty 16-slot mapping into the greeter's VT palette (slot 7 takes kitty's foreground, `highprimary`, since the console has no separate foreground slot), then themes tuigreet by ANSI name. Rose for border, title and prompt, ochre for greeting, text and input, `hightertiary` for the clock. It sits outside the chezmoi root because its target is `/etc/greetd`. The session command differs per host and is passed through as `--cmd`.
-
-`greetd/mango-session` is a debugging aid. Under greetd, a session's stdout and stderr land on the greeter's VT, and at poweroff the stopped session dumps all of it on screen. The script sends mango's output to `~/.local/state/mango.log` instead and keeps the previous session's log as `mango.log.old`. Drop it and point `--cmd` back at `'dbus-run-session mango'` once the log is not needed.
+`greetd/lain-greet` runs tuigreet on the Linux console, which only has 16 colors, and truecolor gets snapped to the console's defaults. So the script loads the kitty 16-slot mapping into the greeter's VT palette (slot 7 takes kitty's foreground, `highprimary`, since the console has no separate foreground slot), then themes tuigreet by ANSI name. Rose for border, title and prompt, ochre for greeting, text and input, `hightertiary` for the clock. It sits outside the chezmoi root because its target is `/etc/greetd`. The session command is passed through as `--cmd`.
 
 ```bash
 doas install -m 755 greetd/lain-greet /etc/greetd/lain-greet
-doas install -m 755 greetd/mango-session /etc/greetd/mango-session
 # /etc/greetd/config.toml, [default_session]:
-#   command = "/etc/greetd/lain-greet --cmd /etc/greetd/mango-session"   # mango
-#   command = "/etc/greetd/lain-greet --cmd /home/<user>/.config/sway/start-sway"  # sway
+#   command = "/etc/greetd/lain-greet --cmd /home/<user>/.config/sway/start-sway"
 ```
 
 ---
@@ -540,6 +491,5 @@ doas install -m 755 greetd/mango-session /etc/greetd/mango-session
 - **[Ascaniolamp/Hyprlain](https://github.com/Ascaniolamp/Hyprlain)** — the original Lain rice that started it all, and the direct source of a good deal of what is here. The waybar layout and much of the theming approach are inspired by it, and the GTK theme (`~/.themes/lain`), the icon and cursor set (`~/.icons/lainicons`) and the Qt color scheme (`qt5ct`/`qt6ct` `colors/Lain.conf`) are vendored from its `src/gtkqtxdg` tree, renamed and lightly adapted. Go star it.
 - **[uhm26](https://github.com/uhm26)** — the libadwaita recolor and the recolored Adwaita icons behind that GTK theme, via Hyprlain.
 - **[niraletter/waybar-timer](https://github.com/niraletter/waybar-timer)** — pomodoro/timer waybar module.
-- **[DreamMaoMao/mango](https://github.com/DreamMaoMao/mango)** — the dwl/wlroots compositor this desktop runs.
 - **[b0o/lavi](https://github.com/b0o/lavi)** — its `contrib/opencode` themes are the clearest worked example of an OpenCode theme, and gave `opencode/themes/lain.json` its key set and file layout. None of its colors are used.
 - **Serial Experiments Lain** — Yoshitoshi ABe, Yasuyuki Ueda, Ryutaro Nakamura. Watch it.

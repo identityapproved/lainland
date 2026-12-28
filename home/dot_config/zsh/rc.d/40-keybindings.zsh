@@ -40,7 +40,7 @@ source /usr/share/fzf/key-bindings.zsh
 # The cd widget also on CTRL-O, so the pair is the same on every machine here:
 # ^G is navi (45-navi.zsh), ^O is fzf's cd. On the boxes whose WM takes Alt as
 # its mod key (dwm on bootxnix, i3/vxwm on pentoo) ALT-C never reaches the shell
-# at all; mango and sway use SUPER, so here ALT-C keeps working alongside it.
+# at all; sway uses SUPER, so here ALT-C keeps working alongside it.
 # After the source above, so the widget exists by the time this runs.
 if (( $+widgets[fzf-cd-widget] )); then
   bindkey -M viins '^O' fzf-cd-widget
