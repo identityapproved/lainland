@@ -92,8 +92,8 @@ chezmoi apply                         # restore the symlinks
 ```
 
 Adding one is the same shape, with `ya pkg add <owner>/<repo>` first. Note that
-`yazi/package.toml` lists only what `ya` installed; `full-border.yazi` predates
-it and lives in the repo alone, which is why the repo -- not `package.toml` --
+`yazi/package.toml` lists only what `ya` installed; `raw.yazi` is written here
+and lives in the repo alone, which is why the repo -- not `package.toml` --
 is the source of truth here.
 
 `--source` is recorded in the generated config, so later `chezmoi` commands
