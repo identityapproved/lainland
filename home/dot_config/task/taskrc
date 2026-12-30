@@ -5,6 +5,10 @@ news.version=3.4.2
 pager=bat --paging=always
 editor=nvim -f
 
+# taskwarrior-tui 0.25 watches the 2.x *.data files and reloads on every tick
+# without them; a slow tick (ms) stops the lag. Press r to reload by hand.
+uda.taskwarrior-tui.tick-rate=60000
+
 include ~/.config/task/themes/lain-256.theme
 
 # Per-host, deliberately outside the chezmoi tree so it is never committed and
