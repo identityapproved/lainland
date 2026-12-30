@@ -438,8 +438,7 @@ Gentoo logo is pixelated onto pure black in the rose ramp, the menu is rose on
 `backsecondary`, and the selected entry is black on `highprimary`, its right
 end dithering out over 128px in 4px pixels, like yazi's `▓▒░`. Fonts are `grub-mkfont` builds of IosevkaTerm Nerd Font Mono
 (16 and 24, regular and bold), so they match the terminals. The background is
-laid out for 1920x1080. The same logo in both ramps ships as
-`gentoo_lain_rose.png` and `gentoo_lain_ochre.png` in the wallpaper set.
+laid out for 1920x1080.
 
 ```bash
 mountpoint -q /boot || doas mount /boot
