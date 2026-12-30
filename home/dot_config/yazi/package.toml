@@ -13,5 +13,10 @@ use = "GianniBYoung/rsync"
 rev = "b5c657a"
 hash = "72828957273094ed0ef52792e3290900"
 
+[[plugin.deps]]
+use = "identityapproved/raw"
+rev = "8c18d6e"
+hash = "9b34ef1531e24079ddbb296823435db"
+
 [flavor]
 deps = []

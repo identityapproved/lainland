@@ -80,8 +80,8 @@ dconf rather than files --
 the only thing that still asks you to run a command, and it hands you that
 command rather than a list of names.
 
-The one thing chezmoi does *not* do for you is yazi's plugins. Only our own are
-in this repo (`raw.yazi` and the `lain.yazi` flavor); the rest are listed in
+The one thing chezmoi does *not* do for you is yazi's plugins. Only our
+`lain.yazi` flavor is in this repo; the plugins are listed in
 `yazi/package.toml` and `ya` installs them, so a fresh machine needs one command
 before yazi loads (`90-deps` reminds you):
 
