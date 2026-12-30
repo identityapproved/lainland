@@ -1,0 +1,11 @@
+#!/bin/sh
+# tofi-power -- suspend, leave sway, reboot or power off ($mod+x).
+# Enter always confirms: no auto-accept, so one stray key cannot power off.
+set -eu
+
+pick=$(printf '%s\n' suspend exit reboot poweroff |
+    tofi --prompt-text "(-.-)ᶻᶻ" --matching-algorithm prefix) || exit 0
+case $pick in
+    exit) exec swaymsg exit ;;
+    suspend | reboot | poweroff) exec loginctl "$pick" ;;
+esac

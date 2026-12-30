@@ -1,0 +1,19 @@
+#!/bin/sh
+# tofi-win -- pick another open window in the launcher bar and focus it ($mod+w).
+# Scratchpad windows are listed too; picking one shows it.
+set -eu
+
+# A title is set by the app or web page: whitespace is squeezed so a newline in
+# one cannot shift the index onto another window.
+list=$(swaymsg -t get_tree | jq -r '.. | objects
+    | select(.pid and (.nodes | length) == 0 and (.focused | not))
+    | (.app_id // .window_properties.class // "?" | sub(".*\\."; "")) as $app
+    | (.name // "" | gsub("\\s+"; " ")) as $title
+    | "\($app): \($title)" as $row
+    | "\(.id)\t\(if ($row | length) > 32 then $row[:31] + "…" else $row end)"')
+[ -n "$list" ] || exit 0
+
+n=$(printf '%s\n' "$list" | cut -f2- |
+    tofi --prompt-text "( ¬‿¬)✧" --print-index true) || exit 0
+id=$(printf '%s\n' "$list" | sed -n "${n}p" | cut -f1)
+exec swaymsg -q "[con_id=$id] focus"

@@ -147,6 +147,10 @@ input type:touchpad {
     bindsym $mod+e exec $term -e yazi
     bindsym $mod+q kill
     bindsym $mod+space exec tofi-drun
+    # Any command in $PATH, with arguments, in a floating terminal.
+    bindsym $mod+Shift+space exec ~/.config/scripts/tofi-cmd
+    bindsym $mod+w exec ~/.config/scripts/tofi-win
+    bindsym $mod+x exec ~/.config/scripts/tofi-power
     bindsym $mod+f fullscreen
     bindsym $mod+v floating toggle
     # Sticky: a floating window shows on every workspace.

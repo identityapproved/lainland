@@ -214,7 +214,7 @@ ramps on black) and its semantic roles rather than picking hexes by eye.
 | `walker` | Launcher, kept for reference; hand-written `themes/lain.{css,toml}` |
 | `mako` | Notification daemon on every host, per-urgency colors |
 | `swayosd` | Volume and brightness OSD; `style.css` |
-| `wlogout` | Logout/power menu |
+| `wlogout` | **Tracked, not linked** - `scripts/tofi-power` is the power menu |
 | `awww` | Wallpaper randomizer over the Lain set, kept for reference |
 | `swaybg` | Wallpaper setter, via `sway/scripts/set-wallpaper.sh` |
 | `gtk` / `qt` | Full Lain GTK2/3/4 theme, icon and cursor set, and Qt palette — see below |
@@ -385,8 +385,8 @@ so recheck them if an update drops one.
 | Tool | Notes |
 |---|---|
 | `gammastep` | Night colour temperature; started by sway, toggled from the waybar module |
-| `tofi` | Launcher, `$mod+space` |
-| `wofi` | **Tracked, not linked** — tofi is the launcher |
+| `tofi` | Launcher, `$mod+space`; any command in a floating terminal, `$mod+Shift+space`; windows, `$mod+w`; power, `$mod+x` |
+| `wofi` | **Tracked, not linked** - tofi is the launcher |
 | `fontconfig` | Generic families aliased to Iosevka |
 | `qutebrowser` | `$BROWSER` on void (set only where it is installed); gentoo uses Zen, set per host; Lain chrome, forced-dark pages, adblock + hosts blocking, balanced hardening (no 3rd-party cookies, WebRTC IP leak off, permissions denied). Filter lists need the python `adblock` module (`python3-adblock` / `dev-python/adblock`); refresh with `:adblock-update` |
 

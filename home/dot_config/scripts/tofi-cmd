@@ -1,0 +1,26 @@
+#!/bin/sh
+# tofi-cmd -- run any command in $PATH in a floating terminal ($mod+Shift+space).
+# Arguments can be typed after the name: "__dict ephemeral". The terminal closes
+# with the command, but waits for enter if it failed or left output to read.
+# Prefix matching: with fuzzy, arguments could match another command's name.
+set -eu
+
+cmd=$(tofi-run --prompt-text "(˘▽˘)✧★" --require-match false \
+    --matching-algorithm prefix) || exit 0
+[ -n "$cmd" ] || exit 0
+# Full-screen programs (nvim, htop) restore the screen, so a cursor still at 1;1
+# means nothing was printed. ESC[6n asks the terminal for the position.
+# shellcheck disable=SC2016 # expanded by the inner shell
+exec "$HOME/.config/scripts/term" --float -e sh -c '
+    trap : INT
+    sh -c "$1"
+    rc=$?
+    stty -icanon -echo min 0 time 5
+    printf "\033[6n"
+    pos=$(dd bs=64 count=1 2>/dev/null)
+    stty sane
+    case $rc$pos in
+        0*"[1;1R") exit ;;
+    esac
+    printf "\n[exit %s] enter closes " "$rc"
+    read -r _' tofi-cmd "$cmd"
