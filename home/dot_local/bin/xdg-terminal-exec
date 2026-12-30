@@ -1,0 +1,4 @@
+#!/bin/sh
+# GLib opens Terminal=true apps (btop, nvim, yazi) through this name, and knows
+# none of foot/kitty/ghostty/alacritty itself. tofi-drun launches through GLib.
+exec "$HOME/.config/scripts/term" ${1:+-e} "$@"

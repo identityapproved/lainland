@@ -194,6 +194,10 @@ It also normalises the float flag, which each terminal spells differently
 is the exception: its `--class` must be a GTK application ID, which needs a dot,
 so it gets `lain.termfloat` and the title rule catches it.
 
+GLib knows none of these terminals, so `Terminal=true` apps (btop, nvim, yazi)
+did not open from tofi. `~/.local/bin/xdg-terminal-exec`, the name GLib tries
+first, hands them to `term`.
+
 ---
 
 ## Themed Tools (Lain palette)
