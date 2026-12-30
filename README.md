@@ -113,7 +113,7 @@ chezmoi init --source ~/github/lainland \
 | `lat` / `lon` | decimal degrees, or empty | gammastep's manual location; empty leaves it to gammastep |
 
 Everything else is applied on every machine. Configs for tools that are not
-installed are inert, and are there ready for the machine that does have them —
+installed are inert, and are there ready for the machine that does have them -
 one branch, true on every host. The exceptions are in `.chezmoiignore`: retired
 configs, and a few linked only where their tool is installed.
 
@@ -126,7 +126,7 @@ so editing `~/.config/sway/config` edits the repo. Two consequences:
   `mimeapps.list` are live state too and are not managed at all -- enable the
   Lain theme once from Vesktop's Themes pane.
 - Templates cannot be symlinked. `waybar/config.jsonc.tmpl` is written out as a
-  real file — edit the `.tmpl` in the repo and `chezmoi apply`.
+  real file - edit the `.tmpl` in the repo and `chezmoi apply`.
 
 Package installation and system config (`/etc`, udev, services) are not part
 of this repo; the rice only reports what it needs, via
@@ -217,7 +217,7 @@ ramps on black) and its semantic roles rather than picking hexes by eye.
 | `wlogout` | **Tracked, not linked** - `scripts/tofi-power` is the power menu |
 | `awww` | Wallpaper randomizer over the Lain set, kept for reference |
 | `swaybg` | Wallpaper setter, via `sway/scripts/set-wallpaper.sh` |
-| `gtk` / `qt` | Full Lain GTK2/3/4 theme, icon and cursor set, and Qt palette — see below |
+| `gtk` / `qt` | Full Lain GTK2/3/4 theme, icon and cursor set, and Qt palette - see below |
 
 ### Toolkits
 
@@ -246,7 +246,7 @@ sh scripts/setup-gtk-qt.sh
 ```
 
 Two more details worth knowing. libadwaita ignores `gtk-theme-name` entirely, so
-`~/.config/gtk-4.0/gtk.css` is a one-line `@import` of the theme's own sheet —
+`~/.config/gtk-4.0/gtk.css` is a one-line `@import` of the theme's own sheet -
 edit the theme, not that file. And Qt reads none of the GTK settings: the
 palette only applies with `QT_QPA_PLATFORMTHEME=qt6ct`, which `start-sway`
 exports.
@@ -258,7 +258,7 @@ exports.
 | `foot` | Primary terminal, full 16-color ANSI mapping; server mode on sway, explicit font fallbacks |
 | `kitty` | Second choice, same 16-color mapping |
 | `ghostty` | Third choice, same mapping; kept for trying newer releases |
-| `scripts/term` | Resolves whichever terminal is installed — see [The terminal](#the-terminal) |
+| `scripts/term` | Resolves whichever terminal is installed - see [The terminal](#the-terminal) |
 | `tmux` | Multiplexer; `lain.tmux` status line, plus resurrect/continuum via TPM |
 | `zsh` | Thin `.zshrc` loader over `~/.config/zsh/rc.d/*.zsh`; Lain fzf colors |
 | `fish` | Kept for other machines; colorscheme now on-palette |
@@ -303,9 +303,9 @@ back to 256 colours and the palette collapses.
 | `lazygit` | Git TUI styled to match |
 | `bat` | Custom `Lain.tmTheme` |
 | `yazi` | File manager, `flavors/lain.yazi` plus plugins |
-| `opencode` | TUI theme, `opencode/themes/lain.json` — see its README |
-| `claude code` | Status line `~/.claude/statusline.sh` and theme `~/.claude/themes/lain.json` — see below |
-| `glow` | Markdown renderer, `glow/themes/lain.json` — see below |
+| `opencode` | TUI theme, `opencode/themes/lain.json` - see its README |
+| `claude code` | Status line `~/.claude/statusline.sh` and theme `~/.claude/themes/lain.json` - see below |
+| `glow` | Markdown renderer, `glow/themes/lain.json` - see below |
 | `btop` | Resource monitor, `themes/lain.theme` |
 | `htop` | Resource monitor; colors come from the terminal ANSI palette, see below |
 
@@ -321,7 +321,7 @@ Inside fenced code blocks glamour hands highlighting to chroma, which emits
 nearest indices are the ones already in the palette's 256-colour table (174,
 144, 138, 217, 131, 95), so the degradation stays on-palette.
 
-htop has no theme format — `color_scheme` is an integer 0-6 selecting one of six
+htop has no theme format - `color_scheme` is an integer 0-6 selecting one of six
 built-ins, and there is no way to hand it hex values. `htoprc` therefore sets
 scheme 0, the one that draws from the terminal's own 16-colour ANSI slots, which
 kitty and foot both map to the Lain palette. To recolour htop, change the
@@ -357,10 +357,10 @@ so recheck them if an update drops one.
 
 | Tool | Notes |
 |---|---|
-| `rmpc` | MPD client; `themes/lain.ron`. **Needs >= 0.11.0** — the config sets `root_tag` on every Browser pane and uses no `Library()` border sets, both of which older builds reject outright |
+| `rmpc` | MPD client; `themes/lain.ron`. **Needs >= 0.11.0** - the config sets `root_tag` on every Browser pane and uses no `Library()` border sets, both of which older builds reject outright |
 | `mpd` | Music daemon behind rmpc |
-| `ncmpcpp` | **Tracked, not linked** — superseded by rmpc on every host |
-| `spotify` | **Tracked, not linked** — the Spicetify `lain` theme outlived the account |
+| `ncmpcpp` | **Tracked, not linked** - superseded by rmpc on every host |
+| `spotify` | **Tracked, not linked** - the Spicetify `lain` theme outlived the account |
 
 ### Productivity
 
@@ -370,7 +370,7 @@ so recheck them if an update drops one.
 | `calcurse` | Calendar / todo |
 | `zathura` | PDF reader; ochre-on-black document colors |
 | `sioyek` | PDF reader (other machines) |
-| `aerc` | **Tracked, not linked** — retired; config kept for whenever mail comes back |
+| `aerc` | **Tracked, not linked** - retired; config kept for whenever mail comes back |
 | `liferea` | RSS reader; WebKit item view plus a GTK transparency plugin |
 | `newsboat` | Terminal RSS reader; vim motions, lain 256-color palette, tag folders. Links open via `open` (offpunk, mpv, GUI browser, chafa images). `urls` (subscriptions) comes from lainland-private |
 
@@ -390,7 +390,7 @@ so recheck them if an update drops one.
 | `fontconfig` | Generic families aliased to Iosevka |
 | `qutebrowser` | `$BROWSER` on void (set only where it is installed); gentoo uses Zen, set per host; Lain chrome, forced-dark pages, adblock + hosts blocking, balanced hardening (no 3rd-party cookies, WebRTC IP leak off, permissions denied). Filter lists need the python `adblock` module (`python3-adblock` / `dev-python/adblock`); refresh with `:adblock-update` |
 
-Fonts are Iosevka throughout, and the **same set on every host** — no per-host
+Fonts are Iosevka throughout, and the **same set on every host** - no per-host
 family, no templated `fonts.conf`. `IosevkaTerm Nerd Font Mono` for terminals and
 code, `Iosevka Nerd Font Propo` for UI chrome, `Iosevka Nerd Font` for prose.
 Behind them sit two fallbacks: `Symbols Nerd Font Mono` for icons the patched
@@ -491,8 +491,6 @@ doas install -m 755 greetd/lain-greet /etc/greetd/lain-greet
 
 ## Thanks / Credits / Inspiration
 
-- **[Ascaniolamp/Hyprlain](https://github.com/Ascaniolamp/Hyprlain)** — the original Lain rice that started it all, and the direct source of a good deal of what is here. The waybar layout and much of the theming approach are inspired by it, and the GTK theme (`~/.themes/lain`), the icon and cursor set (`~/.icons/lainicons`) and the Qt color scheme (`qt5ct`/`qt6ct` `colors/Lain.conf`) are vendored from its `src/gtkqtxdg` tree, renamed and lightly adapted. Go star it.
-- **[uhm26](https://github.com/uhm26)** — the libadwaita recolor and the recolored Adwaita icons behind that GTK theme, via Hyprlain.
-- **[niraletter/waybar-timer](https://github.com/niraletter/waybar-timer)** — pomodoro/timer waybar module.
-- **[b0o/lavi](https://github.com/b0o/lavi)** — its `contrib/opencode` themes are the clearest worked example of an OpenCode theme, and gave `opencode/themes/lain.json` its key set and file layout. None of its colors are used.
-- **Serial Experiments Lain** — Yoshitoshi ABe, Yasuyuki Ueda, Ryutaro Nakamura. Watch it.
+- **Serial Experiments Lain** - Yoshitoshi ABe, Yasuyuki Ueda, Ryutaro Nakamura.
+- **[fauux](https://fauux.neocities.org/)** - the Lain site I get inspiration from.
+- **[Ascaniolamp/Hyprlain](https://github.com/Ascaniolamp/Hyprlain)** - the original Lain rice that started it all, and the direct source of a good deal of what is here. The waybar layout and much of the theming approach are inspired by it, and the GTK theme (`~/.themes/lain`), the icon and cursor set (`~/.icons/lainicons`) and the Qt color scheme (`qt5ct`/`qt6ct` `colors/Lain.conf`) are vendored from its `src/gtkqtxdg` tree, renamed and lightly adapted. Go star it.
